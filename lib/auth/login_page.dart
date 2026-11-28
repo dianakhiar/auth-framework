@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/gestures.dart';
 import '../services/auth_service.dart';
 import '../pages/dashboard_page.dart';
 import 'register_page_dev.dart';
@@ -13,11 +12,10 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final emailCtrl = TextEditingController(
-    /*text: "admin@gudang.com"*/
-  ); // DEBUG
-  final passCtrl = TextEditingController(/*text: "123456"*/); // DEBUG
+  final emailCtrl = TextEditingController();
+  final passCtrl = TextEditingController();
   bool loading = false;
+  bool obscurePassword = true;
 
   @override
   void dispose() {
@@ -28,7 +26,13 @@ class _LoginPageState extends State<LoginPage> {
 
   void _showError(String msg) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFFB42318),
+      ),
+    );
   }
 
   bool _validate() {
@@ -53,125 +57,285 @@ class _LoginPageState extends State<LoginPage> {
     return true;
   }
 
+  Future<void> _login() async {
+    if (loading || !_validate()) return;
+    setState(() => loading = true);
+    try {
+      await AuthService.login(
+        email: emailCtrl.text.trim(),
+        password: passCtrl.text,
+      );
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => DashboardPage()),
+      );
+    } catch (error) {
+      _showError(error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Login")),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            const Text(
-              "Login",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              "GUDANG DIARIFANA",
-              style: TextStyle(
-                fontSize: 20,
-                color: Color.fromARGB(255, 52, 116, 255),
+      backgroundColor: const Color(0xFFF3F6FC),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: (constraints.maxHeight - 56)
+                    .clamp(0, double.infinity)
+                    .toDouble(),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 30),
-            TextField(
-              controller: emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: "Email"),
-            ),
-            TextField(
-              controller: passCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: "Password"),
-            ),
-            const SizedBox(height: 20),
-
-            // LOGIN
-            ElevatedButton(
-              onPressed:
-                  loading
-                      ? null
-                      : () async {
-                        if (!_validate()) return;
-
-                        setState(() => loading = true);
-
-                        try {
-                          await AuthService.login(
-                            email: emailCtrl.text.trim(),
-                            password: passCtrl.text.trim(),
-                          );
-
-                          if (!mounted) return;
-
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => DashboardPage()),
-                          );
-                        } catch (e) {
-                          if (!mounted) return;
-                          _showError(e.toString());
-                        }
-
-                        if (!mounted) return;
-                        setState(() => loading = false);
-                      },
-              child:
-                  loading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text("Login"),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DevRegisterPage()),
-                );
-              },
-              child: const Text('Belum punya akun? Daftar di sini'),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              "Informasi: untuk test Email: admin@gudang.com \n Password: 123456",
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-                children: [
-                  const TextSpan(text: 'Created by '),
-                  TextSpan(
-                    text: 'lm-Digital',
-                    style: const TextStyle(
-                      color: Colors.blue,
-                      decoration: TextDecoration.underline,
-                    ),
-                    recognizer:
-                        TapGestureRecognizer()
-                          ..onTap = () async {
-                            final url = Uri.parse('https://lm-digital.com');
-                            if (await canLaunchUrl(url)) {
-                              await launchUrl(
-                                url,
-                                mode: LaunchMode.externalApplication,
-                              );
-                            }
-                          },
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF3474FF), Color(0xFF1B4FD8)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x333474FF),
+                              blurRadius: 24,
+                              offset: Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.inventory_2_rounded,
+                          color: Colors.white,
+                          size: 36,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'GUDANG DIARIFANA',
+                        style: TextStyle(
+                          color: Color(0xFF172B4D),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Kelola persediaan dengan lebih mudah',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFF718096), fontSize: 14),
+                      ),
+                      const SizedBox(height: 30),
+                      Container(
+                        padding: const EdgeInsets.all(26),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: const Color(0xFFE8EDF5)),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x10172B4D),
+                              blurRadius: 32,
+                              offset: Offset(0, 16),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Selamat datang',
+                              style: TextStyle(
+                                color: Color(0xFF172B4D),
+                                fontSize: 23,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Masuk untuk melanjutkan ke akun Anda.',
+                              style: TextStyle(color: Color(0xFF718096)),
+                            ),
+                            const SizedBox(height: 24),
+                            TextField(
+                              controller: emailCtrl,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autocorrect: false,
+                              decoration: _inputDecoration(
+                                label: 'Email',
+                                icon: Icons.email_outlined,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                              controller: passCtrl,
+                              obscureText: obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _login(),
+                              decoration: _inputDecoration(
+                                label: 'Password',
+                                icon: Icons.lock_outline_rounded,
+                                suffix: IconButton(
+                                  tooltip: obscurePassword
+                                      ? 'Tampilkan password'
+                                      : 'Sembunyikan password',
+                                  onPressed: () => setState(
+                                    () => obscurePassword = !obscurePassword,
+                                  ),
+                                  icon: Icon(
+                                    obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 54,
+                              child: ElevatedButton(
+                                onPressed: loading ? null : _login,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2864E8),
+                                  foregroundColor: Colors.white,
+                                  disabledBackgroundColor: const Color(0xFF9DB8F2),
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: loading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Masuk',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Center(
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  const Text(
+                                    'Belum punya akun? ',
+                                    style: TextStyle(color: Color(0xFF718096)),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const DevRegisterPage(),
+                                      ),
+                                    ),
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text(
+                                      'Daftar sekarang',
+                                      style: TextStyle(fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      _buildCredit(),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  InputDecoration _inputDecoration({
+    required String label,
+    required IconData icon,
+    Widget? suffix,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: const Color(0xFF8290A5), size: 20),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: const Color(0xFFF8FAFD),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE3E9F2)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE3E9F2)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFF3474FF), width: 1.5),
+      ),
+    );
+  }
+
+  Widget _buildCredit() {
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text(
+          'Created by ',
+          style: TextStyle(fontSize: 12, color: Color(0xFF8A96A8)),
+        ),
+        InkWell(
+          onTap: _openCreditLink,
+          child: const Text(
+            'lm-Digital',
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF3474FF),
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openCreditLink() async {
+    final url = Uri.parse('https://lm-digital.com');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
   }
 }
