@@ -1,4 +1,4 @@
-package com.example.gudang_app
+package com.lmdigital.lagrosir
 
 import io.flutter.embedding.android.FlutterActivity
 

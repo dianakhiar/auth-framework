@@ -55,7 +55,7 @@ class _BarangPageState extends State<BarangPage> {
 
               // SATUAN
               DropdownButtonFormField<String>(
-                value: satuan,
+                initialValue: satuan,
                 items:
                     daftarSatuan
                         .map((s) => DropdownMenuItem(value: s, child: Text(s)))
@@ -71,7 +71,7 @@ class _BarangPageState extends State<BarangPage> {
 
               // KATEGORI
               DropdownButtonFormField<String>(
-                value: selectedKategori,
+                initialValue: selectedKategori,
                 items:
                     daftarKategori
                         .map((k) => DropdownMenuItem(value: k, child: Text(k)))
@@ -149,7 +149,7 @@ class _BarangPageState extends State<BarangPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                value: tempKategori,
+                initialValue: tempKategori,
                 items:
                     daftarKategori
                         .map((k) => DropdownMenuItem(value: k, child: Text(k)))
@@ -285,7 +285,7 @@ class _BarangPageState extends State<BarangPage> {
                         _buildDataCell(satuan, textAlign: TextAlign.center),
                       ],
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ),

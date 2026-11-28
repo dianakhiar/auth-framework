@@ -41,21 +41,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDOELThHWQR7FrrgMkDmKF8uLBah_J6nlI',
-    appId: '1:1011977839941:web:bdf61728216ab8bfa60a2c',
-    messagingSenderId: '1011977839941',
-    projectId: 'gudang-sppg',
-    authDomain: 'gudang-sppg.firebaseapp.com',
-    storageBucket: 'gudang-sppg.firebasestorage.app',
-    measurementId: 'G-8CXM5MC1RC',
+    apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
+    appId: '1:798865878005:web:53c9baa4f3d1c8cac40ebc',
+    messagingSenderId: '798865878005',
+    projectId: 'gudang-la',
+    authDomain: 'gudang-la.firebaseapp.com',
+    storageBucket: 'gudang-la.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDbe07i0kyvsOd4GKmAbVF3NBwlCjHeU9U',
-    appId: '1:1011977839941:android:6b94eb3ecc8de511a60a2c',
-    messagingSenderId: '1011977839941',
-    projectId: 'gudang-sppg',
-    storageBucket: 'gudang-sppg.firebasestorage.app',
+    apiKey: 'AIzaSyAm5b6r9lmG992n6QISpQ296HTkV1peGJE',
+    appId: '1:798865878005:android:1c8fa11b8d05dde6c40ebc',
+    messagingSenderId: '798865878005',
+    projectId: 'gudang-la',
+    storageBucket: 'gudang-la.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
@@ -77,12 +76,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDOELThHWQR7FrrgMkDmKF8uLBah_J6nlI',
-    appId: '1:1011977839941:web:44a9cb996798258ca60a2c',
-    messagingSenderId: '1011977839941',
-    projectId: 'gudang-sppg',
-    authDomain: 'gudang-sppg.firebaseapp.com',
-    storageBucket: 'gudang-sppg.firebasestorage.app',
-    measurementId: 'G-TD1XH0WP2P',
+    apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
+    appId: '1:798865878005:web:87dbd26d29f0aec2c40ebc',
+    messagingSenderId: '798865878005',
+    projectId: 'gudang-la',
+    authDomain: 'gudang-la.firebaseapp.com',
+    storageBucket: 'gudang-la.firebasestorage.app',
   );
+
 }

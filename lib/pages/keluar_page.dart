@@ -156,7 +156,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: satuan,
+                  initialValue: satuan,
                   items:
                       daftarSatuan
                           .map(

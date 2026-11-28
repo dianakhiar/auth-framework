@@ -38,7 +38,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:642699036603:android:44449ced9412afb846269e",
         "android_client_info": {
-          "package_name": "com.example.gudang_app"
+          "package_name": "com.lmdigital.lagrosir"
         }
       },
       "oauth_client": [
@@ -67,7 +67,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:642699036603:android:95e147cb5aa3282f46269e",
         "android_client_info": {
-          "package_name": "com.example.gudang_app.dev"
+          "package_name": "com.lmdigital.lagrosir.dev"
         }
       },
       "oauth_client": [

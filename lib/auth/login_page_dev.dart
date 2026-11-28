@@ -114,14 +114,14 @@ class _DevLoginPageState extends State<DevLoginPage> {
                             password: passCtrl.text.trim(),
                           );
 
-                          if (!mounted) return;
+                          if (!context.mounted) return;
 
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(builder: (_) => DashboardPage()),
                           );
                         } catch (e) {
-                          if (!mounted) return;
+                          if (!context.mounted) return;
                           final msg = e.toString();
                           if (msg.contains('Data user tidak ditemukan') ||
                               msg.contains('User bukan member tenant')) {
@@ -137,7 +137,7 @@ class _DevLoginPageState extends State<DevLoginPage> {
                           }
                         }
 
-                        if (!mounted) return;
+                        if (!context.mounted) return;
                         setState(() => loading = false);
                       },
               child:

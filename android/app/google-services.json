@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "798865878005",
+    "project_id": "gudang-la",
+    "storage_bucket": "gudang-la.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:798865878005:android:d007f0309cdc6385c40ebc",
+        "android_client_info": {
+          "package_name": "com.example.gudang_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "798865878005-38krcohctnea81inafq8373bjuurk7ku.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAm5b6r9lmG992n6QISpQ296HTkV1peGJE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "798865878005-38krcohctnea81inafq8373bjuurk7ku.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:798865878005:android:1c8fa11b8d05dde6c40ebc",
+        "android_client_info": {
+          "package_name": "com.lmdigital.lagrosir"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "798865878005-38krcohctnea81inafq8373bjuurk7ku.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAm5b6r9lmG992n6QISpQ296HTkV1peGJE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "798865878005-38krcohctnea81inafq8373bjuurk7ku.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
