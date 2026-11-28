@@ -22,10 +22,6 @@ class DefaultFirebaseOptions {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
-      case TargetPlatform.iOS:
-        return ios;
-      case TargetPlatform.macOS:
-        return macos;
       case TargetPlatform.windows:
         return windows;
       case TargetPlatform.linux:
@@ -57,24 +53,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'gudang-la.firebasestorage.app',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCqIjFCN1tUD7dTDIdb5il7_R8FJOUQ0PA',
-    appId: '1:1011977839941:ios:9336b613509a7946a60a2c',
-    messagingSenderId: '1011977839941',
-    projectId: 'gudang-sppg',
-    storageBucket: 'gudang-sppg.firebasestorage.app',
-    iosBundleId: 'com.example.gudangApp',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCqIjFCN1tUD7dTDIdb5il7_R8FJOUQ0PA',
-    appId: '1:1011977839941:ios:9336b613509a7946a60a2c',
-    messagingSenderId: '1011977839941',
-    projectId: 'gudang-sppg',
-    storageBucket: 'gudang-sppg.firebasestorage.app',
-    iosBundleId: 'com.example.gudangApp',
-  );
-
   static const FirebaseOptions windows = FirebaseOptions(
     apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
     appId: '1:798865878005:web:87dbd26d29f0aec2c40ebc',
@@ -83,5 +61,4 @@ class DefaultFirebaseOptions {
     authDomain: 'gudang-la.firebaseapp.com',
     storageBucket: 'gudang-la.firebasestorage.app',
   );
-
 }

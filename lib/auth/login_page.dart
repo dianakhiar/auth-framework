@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
-import '../../services/auth_service.dart';
+import '../services/auth_service.dart';
 import '../pages/dashboard_page.dart';
+import 'register_page_dev.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -122,6 +123,16 @@ class _LoginPageState extends State<LoginPage> {
                   loading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text("Login"),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DevRegisterPage()),
+                );
+              },
+              child: const Text('Belum punya akun? Daftar di sini'),
             ),
             const SizedBox(height: 12),
             const Text(

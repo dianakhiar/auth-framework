@@ -22,53 +22,43 @@ class DevFirebaseOptions {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
-      case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
-      case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
       case TargetPlatform.windows:
         return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
+          'DevFirebaseOptions have not been configured for linux - '
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       default:
         throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
+          'DevFirebaseOptions are not supported for this platform.',
         );
     }
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyApKtWI9QkP1bfeBLP5kgTtEDOg8dfd7xA',
-    appId: '1:642699036603:web:941c44dbf016421646269e',
-    messagingSenderId: '642699036603',
-    projectId: 'gudang-sppg-dev',
-    authDomain: 'gudang-sppg-dev.firebaseapp.com',
-    storageBucket: 'gudang-sppg-dev.firebasestorage.app',
+    apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
+    appId: '1:798865878005:web:53c9baa4f3d1c8cac40ebc',
+    messagingSenderId: '798865878005',
+    projectId: 'gudang-la',
+    authDomain: 'gudang-la.firebaseapp.com',
+    storageBucket: 'gudang-la.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBQlVHpunj0U90374uSq1G7UmXokQ1eLaI',
-    appId: '1:642699036603:android:44449ced9412afb846269e',
-    messagingSenderId: '642699036603',
-    projectId: 'gudang-sppg-dev',
-    storageBucket: 'gudang-sppg-dev.firebasestorage.app',
+    apiKey: 'AIzaSyAm5b6r9lmG992n6QISpQ296HTkV1peGJE',
+    appId: '1:798865878005:android:1c8fa11b8d05dde6c40ebc',
+    messagingSenderId: '798865878005',
+    projectId: 'gudang-la',
+    storageBucket: 'gudang-la.firebasestorage.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyApKtWI9QkP1bfeBLP5kgTtEDOg8dfd7xA',
-    appId: '1:642699036603:web:f10abd505d464a0446269e',
-    messagingSenderId: '642699036603',
-    projectId: 'gudang-sppg-dev',
-    authDomain: 'gudang-sppg-dev.firebaseapp.com',
-    storageBucket: 'gudang-sppg-dev.firebasestorage.app',
+    apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
+    appId: '1:798865878005:web:87dbd26d29f0aec2c40ebc',
+    messagingSenderId: '798865878005',
+    projectId: 'gudang-la',
+    authDomain: 'gudang-la.firebaseapp.com',
+    storageBucket: 'gudang-la.firebasestorage.app',
   );
 }

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
-import '../../services/auth_service.dart';
+import '../services/auth_service.dart';
 import '../pages/dashboard_page.dart';
 import 'register_page_dev.dart';
-import 'create_tenant_page.dart';
 
 class DevLoginPage extends StatefulWidget {
   const DevLoginPage({super.key});
@@ -14,7 +13,6 @@ class DevLoginPage extends StatefulWidget {
 }
 
 class _DevLoginPageState extends State<DevLoginPage> {
-  final tenantCtrl = TextEditingController();
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
   bool loading = false;
@@ -32,14 +30,8 @@ class _DevLoginPageState extends State<DevLoginPage> {
   }
 
   bool _validate() {
-    final tenantId = tenantCtrl.text.trim();
     final email = emailCtrl.text.trim();
     final pass = passCtrl.text.trim();
-
-    if (tenantId.isEmpty) {
-      _showError("Tenant ID wajib diisi");
-      return false;
-    }
 
     if (email.isEmpty || pass.isEmpty) {
       _showError("Email dan password wajib diisi");
@@ -75,7 +67,7 @@ class _DevLoginPageState extends State<DevLoginPage> {
             ),
             const SizedBox(height: 8),
             const Text(
-              "GUDANG DIARIFANA",
+              "GUDANG LA GROSIR",
               style: TextStyle(
                 fontSize: 20,
                 color: Color.fromARGB(255, 52, 116, 255),
@@ -83,10 +75,6 @@ class _DevLoginPageState extends State<DevLoginPage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 30),
-            TextField(
-              controller: tenantCtrl,
-              decoration: InputDecoration(labelText: "Tenant ID"),
-            ),
             TextField(
               controller: emailCtrl,
               keyboardType: TextInputType.emailAddress,
@@ -122,19 +110,7 @@ class _DevLoginPageState extends State<DevLoginPage> {
                           );
                         } catch (e) {
                           if (!context.mounted) return;
-                          final msg = e.toString();
-                          if (msg.contains('Data user tidak ditemukan') ||
-                              msg.contains('User bukan member tenant')) {
-                            // user authenticated but no tenant/member data — prompt to create tenant
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const CreateTenantPage(),
-                              ),
-                            );
-                          } else {
-                            _showError(msg);
-                          }
+                          _showError(e.toString());
                         }
 
                         if (!context.mounted) return;
@@ -147,7 +123,7 @@ class _DevLoginPageState extends State<DevLoginPage> {
             ),
             const SizedBox(height: 12),
             const Text(
-              "Informasi: Untuk test Email: admin@gudang.com \n Password: 123456",
+              "SELAMAT DATANG DI APLIKASI GUDANG LA GROSIR",
               style: TextStyle(fontSize: 12, color: Colors.grey),
               textAlign: TextAlign.center,
             ),

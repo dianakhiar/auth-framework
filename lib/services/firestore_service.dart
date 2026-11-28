@@ -4,13 +4,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:excel/excel.dart';
 
-import 'tenant_helper.dart';
+import 'firestore_helper.dart';
 
 class FirestoreService {
   /// ================= BARANG =================
 
   static Stream<QuerySnapshot<Map<String, dynamic>>> getBarang() {
-    return TenantHelper.collection(
+    return FirestoreHelper.collection(
       'barang',
     ).orderBy('createdAt', descending: true).snapshots();
   }
@@ -21,25 +21,23 @@ class FirestoreService {
     required String satuan,
     required String kategori,
   }) async {
-    await TenantHelper.collection('barang').add({
+    await FirestoreHelper.collection('barang').add({
       'nama': nama,
       'stok': stok,
       'satuan': satuan,
       'kategori': kategori,
-      'tenantId': TenantHelper.tenantId,
       'createdAt': Timestamp.now(),
     });
   }
 
   static Future<void> updateStokBarang(String barangId, int perubahan) async {
-    await TenantHelper.doc('barang', barangId).update({
+    await FirestoreHelper.doc('barang', barangId).update({
       'stok': FieldValue.increment(perubahan),
-      'tenantId': TenantHelper.tenantId,
     });
   }
 
   static Future<void> hapusBarang(String barangId) async {
-    await TenantHelper.doc('barang', barangId).delete();
+    await FirestoreHelper.doc('barang', barangId).delete();
   }
 
   /// ================= BARANG MASUK =================
@@ -52,7 +50,7 @@ class FirestoreService {
     required DateTime waktu,
   }) async {
     final user = FirebaseAuth.instance.currentUser!;
-    final barangRef = TenantHelper.doc('barang', barangId);
+    final barangRef = FirestoreHelper.doc('barang', barangId);
 
     await FirebaseFirestore.instance.runTransaction((tx) async {
       final snap = await tx.get(barangRef);
@@ -65,7 +63,7 @@ class FirestoreService {
       });
 
       // Log barang masuk
-      tx.set(TenantHelper.collection('barang_masuk').doc(), {
+      tx.set(FirestoreHelper.collection('barang_masuk').doc(), {
         'barangId': barangId,
         'namaBarang': namaBarang,
         'jumlah': jumlah,
@@ -75,7 +73,6 @@ class FirestoreService {
         'email': user.email,
         'user': user.email ?? user.uid,
         'waktu': Timestamp.fromDate(waktu),
-        'tenantId': TenantHelper.tenantId,
         'createdAt': FieldValue.serverTimestamp(),
       });
     });
@@ -84,7 +81,7 @@ class FirestoreService {
   /// ================= PESANAN =================
 
   static Stream<QuerySnapshot<Map<String, dynamic>>> getPesanan() {
-    return TenantHelper.collection(
+    return FirestoreHelper.collection(
       'pesanan',
     ).orderBy('tanggalPesanan', descending: false).snapshots();
   }
@@ -96,7 +93,7 @@ class FirestoreService {
     required String satuan,
     required DateTime? tanggalPesanan,
   }) async {
-    await TenantHelper.collection('pesanan').add({
+    await FirestoreHelper.collection('pesanan').add({
       'barangId': barangId,
       'namaBarang': namaBarang,
       'jumlahPesan': jumlahPesanan,
@@ -104,7 +101,6 @@ class FirestoreService {
       'satuan': satuan,
       'tanggalPesanan': Timestamp.fromDate(tanggalPesanan ?? DateTime.now()),
       'status': 'DIPESAN',
-      'tenantId': TenantHelper.tenantId,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
@@ -114,7 +110,7 @@ class FirestoreService {
     required int jumlahTerima,
     required String keterangan,
   }) async {
-    final pesananRef = TenantHelper.doc('pesanan', pesananId);
+    final pesananRef = FirestoreHelper.doc('pesanan', pesananId);
 
     await FirebaseFirestore.instance.runTransaction((tx) async {
       final pesananSnap = await tx.get(pesananRef);
@@ -133,12 +129,11 @@ class FirestoreService {
         throw Exception('Jumlah diterima tidak valid');
       }
 
-      final barangRef = TenantHelper.doc('barang', barangId);
+      final barangRef = FirestoreHelper.doc('barang', barangId);
 
       // Kurangi stok barang
       tx.update(barangRef, {
         'stok': FieldValue.increment(-jumlahTerima),
-        'tenantId': TenantHelper.tenantId,
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
@@ -155,7 +150,6 @@ class FirestoreService {
       tx.update(pesananRef, {
         'jumlahDiterima': totalDiterimaBaru,
         'status': statusBaru,
-        'tenantId': TenantHelper.tenantId,
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
@@ -169,14 +163,10 @@ class FirestoreService {
   /// ================= LAPORAN =================
 
   static Stream<QuerySnapshot<Map<String, dynamic>>> laporanBarangMasuk(
-    String tenantId,
     DateTime start,
     DateTime end,
   ) {
-    return FirebaseFirestore.instance
-        .collection('tenants')
-        .doc(tenantId)
-        .collection('barang_masuk')
+    return FirebaseFirestore.instance.collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
         .where('waktu', isLessThanOrEqualTo: Timestamp.fromDate(end))
         .snapshots();
@@ -184,7 +174,6 @@ class FirestoreService {
 
   //=========== LAPORAN =================
   static Stream<QuerySnapshot> getLaporan(
-    String tenantId,
     DateTime dari,
     DateTime sampai,
   ) {
@@ -194,10 +183,7 @@ class FirestoreService {
       DateTime(sampai.year, sampai.month, sampai.day, 23, 59, 59),
     );
 
-    return FirebaseFirestore.instance
-        .collection('tenants')
-        .doc(tenantId)
-        .collection('barang_masuk')
+    return FirebaseFirestore.instance.collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: start)
         .where('waktu', isLessThanOrEqualTo: end)
         .snapshots();
@@ -210,7 +196,7 @@ class FirestoreService {
   static Future<void> updateMenuPesananStatus({
     required String menuPesananId,
   }) async {
-    final menuRef = TenantHelper.collection('pesanan').doc(menuPesananId);
+    final menuRef = FirestoreHelper.collection('pesanan').doc(menuPesananId);
     final menuSnap = await menuRef.get();
 
     if (!menuSnap.exists) throw Exception('Menu pesanan tidak ditemukan');
@@ -251,33 +237,31 @@ class FirestoreService {
     // Update status menu
     await menuRef.update({
       'status': newStatus,
-      'tenantId': TenantHelper.tenantId,
     });
   }
 
   //=========== BATALKAN PESANAN =================
   static Future<void> batalkanPesanan({required String pesananId}) async {
-    await TenantHelper.collection('pesanan').doc(pesananId).update({
+    await FirestoreHelper.collection('pesanan').doc(pesananId).update({
       'status': 'BATAL',
-      'tenantId': TenantHelper.tenantId,
     });
   }
 
   //=========== HAPUS PESANAN SELESAI =================
   static Future<void> hapusPesanan({required String pesananId}) async {
-    await TenantHelper.collection('pesanan').doc(pesananId).delete();
+    await FirestoreHelper.collection('pesanan').doc(pesananId).delete();
   }
 
   // ================= MENU KOMBINASI =================
   static Stream<QuerySnapshot> getMenuKombinasi() {
-    return TenantHelper.collection(
+    return FirestoreHelper.collection(
       'menu_kombinasi',
     ).orderBy('createdAt', descending: true).snapshots();
   }
 
   // ================= KATEGORI MENU KOMBINASI =================
   static Stream<QuerySnapshot> getKategoriMenuKombinasi() {
-    return TenantHelper.collection(
+    return FirestoreHelper.collection(
       'kategori_menu_kombinasi',
     ).orderBy('urutan', descending: false).snapshots();
   }
@@ -287,11 +271,10 @@ class FirestoreService {
     required List<String> pilihan,
     required int urutan,
   }) async {
-    await TenantHelper.collection('kategori_menu_kombinasi').add({
+    await FirestoreHelper.collection('kategori_menu_kombinasi').add({
       'nama': nama,
       'pilihan': pilihan,
       'urutan': urutan,
-      'tenantId': TenantHelper.tenantId,
       'createdAt': Timestamp.now(),
     });
   }
@@ -302,20 +285,19 @@ class FirestoreService {
     required List<String> pilihan,
     required int urutan,
   }) async {
-    await TenantHelper.collection(
+    await FirestoreHelper.collection(
       'kategori_menu_kombinasi',
     ).doc(kategoriId).update({
       'nama': nama,
       'pilihan': pilihan,
       'urutan': urutan,
-      'tenantId': TenantHelper.tenantId,
     });
   }
 
   static Future<void> hapusKategoriMenuKombinasi({
     required String kategoriId,
   }) async {
-    await TenantHelper.collection(
+    await FirestoreHelper.collection(
       'kategori_menu_kombinasi',
     ).doc(kategoriId).delete();
   }
@@ -327,12 +309,11 @@ class FirestoreService {
     required List<Map<String, dynamic>> ingredients,
     required Map<String, String> kolom,
   }) async {
-    await TenantHelper.collection('menu_kombinasi').add({
+    await FirestoreHelper.collection('menu_kombinasi').add({
       'nama': nama,
       'deskripsi': deskripsi,
       'ingredients': ingredients,
       'kolom': kolom,
-      'tenantId': TenantHelper.tenantId,
       'createdAt': Timestamp.now(),
     });
   }
@@ -344,17 +325,16 @@ class FirestoreService {
     required List<Map<String, dynamic>> ingredients,
     required Map<String, String> kolom,
   }) async {
-    await TenantHelper.collection('menu_kombinasi').doc(menuId).update({
+    await FirestoreHelper.collection('menu_kombinasi').doc(menuId).update({
       'nama': nama,
       'deskripsi': deskripsi,
       'ingredients': ingredients,
       'kolom': kolom,
-      'tenantId': TenantHelper.tenantId,
     });
   }
 
   static Future<void> hapusMenuKombinasi({required String menuId}) async {
-    await TenantHelper.collection('menu_kombinasi').doc(menuId).delete();
+    await FirestoreHelper.collection('menu_kombinasi').doc(menuId).delete();
   }
 
   // Buat pesanan dari menu kombinasi (otomatis menambah semua ingredients)
@@ -368,8 +348,8 @@ class FirestoreService {
     final tglPesan = tanggalPesanan ?? DateTime.now();
     // Buat dokumen pesanan menu, lalu buat juga pesanan terpisah untuk
     // setiap ingredient agar muncul di daftar pesanan (tipe BARANG).
-    final menuRef = TenantHelper.collection('pesanan').doc();
-    final batch = TenantHelper.batch();
+    final menuRef = FirestoreHelper.collection('pesanan').doc();
+    final batch = FirestoreHelper.batch();
 
     batch.set(menuRef, {
       'menuId': menuId,
@@ -389,14 +369,13 @@ class FirestoreService {
       'status': 'DIPESAN',
       'tipeOrder': 'MENU', // untuk membedakan dari order normal
       'tanggalPesanan': Timestamp.fromDate(tglPesan),
-      'tenantId': TenantHelper.tenantId,
       'createdAt': Timestamp.now(),
     });
 
     // Untuk setiap ingredient, buat juga pesanan BARANG yang terhubung ke menu
     for (final ing in ingredients) {
       final ingJumlah = (ing['jumlah'] as int) * jumlahPorsi;
-      final ingRef = TenantHelper.collection('pesanan').doc();
+      final ingRef = FirestoreHelper.collection('pesanan').doc();
       batch.set(ingRef, {
         'barangId': ing['barangId'],
         'namaBarang': ing['namaBarang'],
@@ -408,7 +387,6 @@ class FirestoreService {
         'menuPesananId': menuRef.id,
         'namaMenu': namaMenu,
         'tanggalPesanan': Timestamp.fromDate(tglPesan),
-        'tenantId': TenantHelper.tenantId,
         'createdAt': Timestamp.now(),
       });
     }
@@ -427,8 +405,8 @@ class FirestoreService {
     }
     final sheet = excel.tables.values.first;
 
-    final barangCol = TenantHelper.collection('barang');
-    final batch = TenantHelper.batch();
+    final barangCol = FirestoreHelper.collection('barang');
+    final batch = FirestoreHelper.batch();
 
     final snapshot = await barangCol.get();
     final Map<String, DocumentSnapshot> existing = {
@@ -459,7 +437,6 @@ class FirestoreService {
             'stok': stok,
             'satuan': satuan,
             'kategori': kategori,
-            'tenantId': TenantHelper.tenantId,
             'updatedAt': FieldValue.serverTimestamp(),
           });
         } else {
@@ -468,7 +445,6 @@ class FirestoreService {
             'stok': stok,
             'satuan': satuan,
             'kategori': kategori,
-            'tenantId': TenantHelper.tenantId,
             'createdAt': FieldValue.serverTimestamp(),
           });
         }
@@ -489,7 +465,7 @@ class FirestoreService {
     String barangId,
     String kategoriBaru,
   ) async {
-    await TenantHelper.doc('barang', barangId).update({
+    await FirestoreHelper.doc('barang', barangId).update({
       'kategori': kategoriBaru,
       'updatedAt': FieldValue.serverTimestamp(),
     });
@@ -500,7 +476,7 @@ class FirestoreService {
   static Future<void> syncMenuIngredientsToPesanan({
     required String menuPesananId,
   }) async {
-    final menuRef = TenantHelper.collection('pesanan').doc(menuPesananId);
+    final menuRef = FirestoreHelper.collection('pesanan').doc(menuPesananId);
     final menuSnap = await menuRef.get();
 
     if (!menuSnap.exists) {
@@ -515,10 +491,10 @@ class FirestoreService {
       throw Exception('Tidak ada ingredients untuk disinkronkan');
     }
 
-    final batch = TenantHelper.batch();
+    final batch = FirestoreHelper.batch();
 
     for (final ing in ingredients) {
-      final ingRef = TenantHelper.collection('pesanan').doc();
+      final ingRef = FirestoreHelper.collection('pesanan').doc();
 
       batch.set(ingRef, {
         'barangId': ing['barangId'],
@@ -531,7 +507,6 @@ class FirestoreService {
         'menuPesananId': menuPesananId,
         'namaMenu': menuData['namaMenu'],
         'tanggalPesanan': menuData['tanggalPesanan'],
-        'tenantId': TenantHelper.tenantId,
         'createdAt': FieldValue.serverTimestamp(),
       });
     }
@@ -549,8 +524,8 @@ class FirestoreService {
     required String keterangan,
     required Timestamp waktu,
   }) async {
-    final barangRef = TenantHelper.doc('barang', barangId);
-    final keluarRef = TenantHelper.collection('barang_keluar').doc();
+    final barangRef = FirestoreHelper.doc('barang', barangId);
+    final keluarRef = FirestoreHelper.collection('barang_keluar').doc();
 
     await FirebaseFirestore.instance.runTransaction((tx) async {
       final snap = await tx.get(barangRef);
@@ -578,7 +553,6 @@ class FirestoreService {
         'keterangan': keterangan,
         'user': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
         'waktu': waktu,
-        'tenantId': TenantHelper.tenantId,
         'createdAt': FieldValue.serverTimestamp(),
       });
     });

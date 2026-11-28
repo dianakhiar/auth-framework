@@ -1,38 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class LaporanService {
   final _db = FirebaseFirestore.instance;
-
-  // ================= HELPER =================
-  Future<String> _getTenantId() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) {
-      throw Exception('User belum login');
-    }
-
-    final userSnap = await _db.collection('users').doc(uid).get();
-    if (!userSnap.exists) {
-      throw Exception('User document tidak ditemukan');
-    }
-
-    return userSnap.data()!['tenantId'];
-  }
 
   // ================= BARANG MASUK =================
   Future<List<Map<String, dynamic>>> getLaporanMasuk(
     Timestamp startTs,
     Timestamp endTs,
   ) async {
-    final tenantId = await _getTenantId();
     final List<Map<String, dynamic>> result = [];
 
-    // 1️⃣ BARANG MASUK MANUAL (FIX: scoped ke tenant)
+    // 1️⃣ BARANG MASUK MANUAL (data tunggal)
     final snapMasuk =
-        await _db
-            .collection('tenants')
-            .doc(tenantId)
-            .collection('barang_masuk')
+        await _db.collection('barang_masuk')
             .where('waktu', isGreaterThanOrEqualTo: startTs)
             .where('waktu', isLessThanOrEqualTo: endTs)
             .orderBy('waktu')
@@ -50,12 +30,9 @@ class LaporanService {
       });
     }
 
-    // 2️⃣ BARANG MASUK DARI PESANAN (FIX: scoped ke tenant)
+    // 2️⃣ BARANG MASUK DARI PESANAN (data tunggal)
     final snapPesanan =
-        await _db
-            .collection('tenants')
-            .doc(tenantId)
-            .collection('pesanan')
+        await _db.collection('pesanan')
             .where('jumlahDiterima', isGreaterThan: 0)
             .get();
 
@@ -88,13 +65,9 @@ class LaporanService {
     Timestamp startTs,
     Timestamp endTs,
   ) async {
-    final tenantId = await _getTenantId();
 
     final snap =
-        await _db
-            .collection('tenants')
-            .doc(tenantId)
-            .collection('barang_keluar')
+        await _db.collection('barang_keluar')
             .where('waktu', isGreaterThanOrEqualTo: startTs)
             .where('waktu', isLessThanOrEqualTo: endTs)
             .orderBy('waktu')

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 //import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../services/auth_service.dart';
+import '../services/auth_service.dart';
 //import '../pages/dashboard_page.dart';
 
 class DevRegisterPage extends StatefulWidget {
@@ -74,7 +74,11 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
     try {
       final email = emailCtrl.text.trim();
       final pass = passCtrl.text.trim();
-      final cred = await AuthService.registerAuth(email: email, password: pass);
+      final cred = await AuthService.registerAuth(
+        email: email,
+        password: pass,
+        name: nameCtrl.text.trim(),
+      );
       final user = cred.user;
       if (user == null) throw Exception('User null');
       try {
@@ -119,6 +123,12 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
           child: Column(
             children: [
               const SizedBox(height: 8),
+              const Text(
+                'Akun pertama yang didaftarkan menjadi admin. Akun berikutnya '
+                'dibuat sebagai pengguna dan perannya dapat diatur oleh admin.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
               TextField(
                 controller: nameCtrl,
                 decoration: const InputDecoration(labelText: 'Nama'),

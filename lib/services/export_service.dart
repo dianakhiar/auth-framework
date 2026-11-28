@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'export_helper.dart' as export_helper;
 import 'package:excel/excel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'auth_service.dart';
 
 class ExportService {
   static final _db = FirebaseFirestore.instance;
@@ -16,17 +15,8 @@ class ExportService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception("Belum login");
 
-    final tenantId = await AuthService.tenantId;
-
-    if (tenantId == null) {
-      throw Exception("Tenant tidak ditemukan");
-    }
-
     final snapshot =
-        await _db
-            .collection('tenants')
-            .doc(tenantId)
-            .collection('barang')
+        await _db.collection('barang')
             .get();
 
     // Buat Excel workbook
