@@ -33,5 +33,5 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.SECRET_AUTH }}
-          projectId: mulialand
+          projectId: gudang-la
           channelId: live
