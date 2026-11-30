@@ -11,7 +11,7 @@ class BarangMasukPage extends StatefulWidget {
 class _BarangMasukPageState extends State<BarangMasukPage> {
   final TextEditingController jumlahCtrl = TextEditingController();
   String satuan = 'pcs';
-  final List<String> daftarSatuan = ['pcs', 'kg', 'liter', 'gram'];
+  final List<String> daftarSatuan = ['pcs', 'kodi'];
   @override
   void dispose() {
     jumlahCtrl.dispose();
@@ -36,20 +36,27 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300, width: 1),
                 columnWidths: {
-                  0: FlexColumnWidth(3),
-                  1: FlexColumnWidth(1.5),
-                  2: FlexColumnWidth(1.5),
+                  0: FlexColumnWidth(0.8),
+                  1: FlexColumnWidth(2),
+                  2: FlexColumnWidth(2),
                   3: FlexColumnWidth(1.5),
+                  4: FlexColumnWidth(1.5),
+                  5: FlexColumnWidth(1.5),
+                  6: FlexColumnWidth(1.5),
+                  7: FlexColumnWidth(3),
                 },
                 children: [
                   // HEADER
                   TableRow(
                     decoration: BoxDecoration(color: Colors.blue.shade700),
                     children: [
+                      _buildHeaderCell('No'),
+                      _buildHeaderCell('Nama'),
                       _buildHeaderCell('Nama Barang'),
                       _buildHeaderCell('Stok'),
                       _buildHeaderCell('Satuan'),
                       _buildHeaderCell('Aksi'),
+                      _buildHeaderCell('Keterangan'),
                     ],
                   ),
                   // DATA ROWS
@@ -65,7 +72,12 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         color: isAlternate ? Colors.grey.shade50 : Colors.white,
                       ),
                       children: [
+                        _buildDataCell(
+                          '${index + 1}',
+                          textAlign: TextAlign.center,
+                        ),
                         _buildDataCell(doc['nama']),
+                        _buildDataCell(doc['nama_barang']),
                         _buildDataCell(stok, textAlign: TextAlign.center),
                         _buildDataCell(satuan, textAlign: TextAlign.center),
                         Padding(
@@ -84,6 +96,10 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                               iconSize: 20,
                             ),
                           ),
+                        ),
+                        _buildDataCell(
+                          doc['keterangan'] ?? '-',
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     );

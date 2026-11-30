@@ -92,15 +92,12 @@ class _DashboardPageState extends State<DashboardPage> {
         children: [
           _menu(context, "Stok Barang", BarangPage()),
 
-          //          _menu(context, "Buat Menu Makanan", MenuKombinasiPage()),
           if (canAccess(role!, ['admin', 'staff']))
-            _menu(context, "Masukan Barang", BarangMasukPage()),
+            _menu(context, "Barang Masuk", BarangMasukPage()),
 
-          if (canAccess(role!, ['admin', 'staff', 'user']))
-            _menu(context, "Keluarkan Barang", BarangKeluarPage()),
+          if (canAccess(role!, ['admin', 'staff']))
+            _menu(context, "Barang Keluar", BarangKeluarPage()),
 
-          //          if (canAccess(role!, ['admin', 'staff']))
-          //            _menu(context, "Pesanan Barang", PesananPage()),
           if (canAccess(role!, ['admin', 'staff']))
             _menu(context, "Laporan", LaporanPage()),
 

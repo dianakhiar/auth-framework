@@ -17,12 +17,14 @@ class FirestoreService {
 
   static Future<void> tambahBarang({
     required String nama,
+    required String namaBarang,
     required int stok,
     required String satuan,
     required String kategori,
   }) async {
     await FirestoreHelper.collection('barang').add({
       'nama': nama,
+      'nama_barang': namaBarang,
       'stok': stok,
       'satuan': satuan,
       'kategori': kategori,
@@ -31,9 +33,10 @@ class FirestoreService {
   }
 
   static Future<void> updateStokBarang(String barangId, int perubahan) async {
-    await FirestoreHelper.doc('barang', barangId).update({
-      'stok': FieldValue.increment(perubahan),
-    });
+    await FirestoreHelper.doc(
+      'barang',
+      barangId,
+    ).update({'stok': FieldValue.increment(perubahan)});
   }
 
   static Future<void> hapusBarang(String barangId) async {
@@ -55,10 +58,15 @@ class FirestoreService {
     await FirebaseFirestore.instance.runTransaction((tx) async {
       final snap = await tx.get(barangRef);
       if (!snap.exists) throw Exception('Barang tidak ditemukan');
+      final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
+        jumlah,
+        fromUnit: satuan,
+        toUnit: snap.data()?['satuan'] ?? 'pcs',
+      );
 
       // Update stok SAJA
       tx.update(barangRef, {
-        'stok': FieldValue.increment(jumlah),
+        'stok': FieldValue.increment(jumlahDalamSatuanBarang),
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
@@ -130,10 +138,17 @@ class FirestoreService {
       }
 
       final barangRef = FirestoreHelper.doc('barang', barangId);
+      final barangSnap = await tx.get(barangRef);
+      if (!barangSnap.exists) throw Exception('Barang tidak ditemukan');
+      final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
+        jumlahTerima,
+        fromUnit: data['satuan'] ?? 'pcs',
+        toUnit: barangSnap.data()?['satuan'] ?? 'pcs',
+      );
 
       // Kurangi stok barang
       tx.update(barangRef, {
-        'stok': FieldValue.increment(-jumlahTerima),
+        'stok': FieldValue.increment(-jumlahDalamSatuanBarang),
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
@@ -166,24 +181,23 @@ class FirestoreService {
     DateTime start,
     DateTime end,
   ) {
-    return FirebaseFirestore.instance.collection('barang_masuk')
+    return FirebaseFirestore.instance
+        .collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
         .where('waktu', isLessThanOrEqualTo: Timestamp.fromDate(end))
         .snapshots();
   }
 
   //=========== LAPORAN =================
-  static Stream<QuerySnapshot> getLaporan(
-    DateTime dari,
-    DateTime sampai,
-  ) {
+  static Stream<QuerySnapshot> getLaporan(DateTime dari, DateTime sampai) {
     final start = Timestamp.fromDate(DateTime(dari.year, dari.month, dari.day));
 
     final end = Timestamp.fromDate(
       DateTime(sampai.year, sampai.month, sampai.day, 23, 59, 59),
     );
 
-    return FirebaseFirestore.instance.collection('barang_masuk')
+    return FirebaseFirestore.instance
+        .collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: start)
         .where('waktu', isLessThanOrEqualTo: end)
         .snapshots();
@@ -235,16 +249,14 @@ class FirestoreService {
     }
 
     // Update status menu
-    await menuRef.update({
-      'status': newStatus,
-    });
+    await menuRef.update({'status': newStatus});
   }
 
   //=========== BATALKAN PESANAN =================
   static Future<void> batalkanPesanan({required String pesananId}) async {
-    await FirestoreHelper.collection('pesanan').doc(pesananId).update({
-      'status': 'BATAL',
-    });
+    await FirestoreHelper.collection(
+      'pesanan',
+    ).doc(pesananId).update({'status': 'BATAL'});
   }
 
   //=========== HAPUS PESANAN SELESAI =================
@@ -285,13 +297,9 @@ class FirestoreService {
     required List<String> pilihan,
     required int urutan,
   }) async {
-    await FirestoreHelper.collection(
-      'kategori_menu_kombinasi',
-    ).doc(kategoriId).update({
-      'nama': nama,
-      'pilihan': pilihan,
-      'urutan': urutan,
-    });
+    await FirestoreHelper.collection('kategori_menu_kombinasi')
+        .doc(kategoriId)
+        .update({'nama': nama, 'pilihan': pilihan, 'urutan': urutan});
   }
 
   static Future<void> hapusKategoriMenuKombinasi({
@@ -533,14 +541,19 @@ class FirestoreService {
         throw Exception('Barang tidak ditemukan');
       }
 
-      final stokSaatIni = snap['stok'] ?? 0;
-      if (stokSaatIni < jumlah) {
+      final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
+        jumlah,
+        fromUnit: satuan,
+        toUnit: snap.data()?['satuan'] ?? 'pcs',
+      );
+      final stokSaatIni = snap.data()?['stok'] ?? 0;
+      if (stokSaatIni < jumlahDalamSatuanBarang) {
         throw Exception('Stok tidak cukup');
       }
 
       // Kurangi stok
       tx.update(barangRef, {
-        'stok': FieldValue.increment(-jumlah),
+        'stok': FieldValue.increment(-jumlahDalamSatuanBarang),
         'updatedAt': FieldValue.serverTimestamp(),
       });
 

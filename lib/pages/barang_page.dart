@@ -15,17 +15,13 @@ class BarangPage extends StatefulWidget {
 
 class _BarangPageState extends State<BarangPage> {
   final TextEditingController namaController = TextEditingController();
+  final TextEditingController namaBarangController = TextEditingController();
   final TextEditingController stokController = TextEditingController();
 
   String satuan = 'pcs';
   String? selectedKategori;
-  final List<String> daftarSatuan = ['pcs', 'kg', 'liter', 'gram'];
-  final List<String> daftarKategori = [
-    'Pokok',
-    'Sayur & Buah',
-    'Bumbu',
-    'Lainnya',
-  ];
+  final List<String> daftarSatuan = ['pcs', 'kodi'];
+  final List<String> daftarKategori = ['Cutbray', 'Kulot', 'Balon', 'Lainnya'];
 
   void showTambahBarangDialog(BuildContext context) {
     showDialog(
@@ -36,9 +32,14 @@ class _BarangPageState extends State<BarangPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // NAMA BARANG
               TextField(
                 controller: namaController,
+                decoration: const InputDecoration(labelText: "Nama"),
+              ),
+              const SizedBox(height: 8),
+              // NAMA BARANG
+              TextField(
+                controller: namaBarangController,
                 decoration: const InputDecoration(labelText: "Nama Barang"),
               ),
               const SizedBox(height: 8),
@@ -108,6 +109,7 @@ class _BarangPageState extends State<BarangPage> {
 
                 await FirestoreService.tambahBarang(
                   nama: namaController.text.trim(),
+                  namaBarang: namaBarangController.text.trim(),
                   stok: int.parse(stokController.text),
                   satuan: satuan,
                   kategori: selectedKategori!,
@@ -233,20 +235,25 @@ class _BarangPageState extends State<BarangPage> {
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300, width: 1),
                 columnWidths: {
-                  0: FlexColumnWidth(3),
+                  0: FlexColumnWidth(0.8),
                   1: FlexColumnWidth(2),
-                  2: FlexColumnWidth(1.5),
+                  2: FlexColumnWidth(2),
                   3: FlexColumnWidth(1.5),
+                  4: FlexColumnWidth(1.5),
+                  5: FlexColumnWidth(1.5),
+                  6: FlexColumnWidth(3),
                 },
                 children: [
                   // HEADER
                   TableRow(
                     decoration: BoxDecoration(color: Colors.blue.shade700),
                     children: [
+                      _buildHeaderCell('No'),
                       _buildHeaderCell('Nama Barang'),
                       _buildHeaderCell('Kategori'),
                       _buildHeaderCell('Stok'),
                       _buildHeaderCell('Satuan'),
+                      _buildHeaderCell('Keterangan'),
                     ],
                   ),
                   // DATA ROWS
@@ -264,7 +271,10 @@ class _BarangPageState extends State<BarangPage> {
                         color: isAlternate ? Colors.grey.shade50 : Colors.white,
                       ),
                       children: [
-                        _buildDataCell(doc['nama']),
+                        _buildDataCell(
+                          (index + 1).toString(),
+                          textAlign: TextAlign.center,
+                        ),
                         GestureDetector(
                           onTap:
                               () => showEditKategoriDialog(
