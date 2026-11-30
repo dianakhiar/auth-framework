@@ -15,6 +15,9 @@ class BarangPage extends StatefulWidget {
 }
 
 class _BarangPageState extends State<BarangPage> {
+  bool get _canManageStock =>
+      AuthService.role == 'admin' || AuthService.role == 'staff';
+
   void showEditKategoriDialog(
     BuildContext context,
     String docId,
@@ -95,6 +98,128 @@ class _BarangPageState extends State<BarangPage> {
     );
   }
 
+  Future<void> _editKeterangan(
+    BuildContext context,
+    String barangId,
+    String keteranganAwal,
+  ) async {
+    final controller = TextEditingController(text: keteranganAwal);
+    try {
+      final keterangan = await showDialog<String>(
+        context: context,
+        builder:
+            (dialogContext) => AlertDialog(
+              title: const Text('Edit keterangan barang'),
+              content: TextField(
+                controller: controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'Keterangan'),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Batal'),
+                ),
+                FilledButton(
+                  onPressed:
+                      () => Navigator.pop(dialogContext, controller.text),
+                  child: const Text('Simpan'),
+                ),
+              ],
+            ),
+      );
+      if (keterangan == null) return;
+
+      await FirestoreService.updateKeteranganBarang(
+        barangId: barangId,
+        keterangan: keterangan,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Keterangan berhasil diperbarui')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal memperbarui keterangan: $error')),
+        );
+      }
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _kurangiStok(
+    BuildContext context,
+    String barangId,
+    String namaBarang,
+    String satuan,
+    int stokTersedia,
+  ) async {
+    final controller = TextEditingController();
+    try {
+      final jumlah = await showDialog<int>(
+        context: context,
+        builder:
+            (dialogContext) => AlertDialog(
+              title: Text('Kurangi stok $namaBarang'),
+              content: TextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Jumlah yang dikurangi ($satuan)',
+                  helperText: 'Stok tersedia: $stokTersedia $satuan',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Batal'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final value = int.tryParse(controller.text.trim());
+                    if (value == null || value <= 0) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        const SnackBar(
+                          content: Text('Masukkan jumlah lebih dari 0.'),
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.pop(dialogContext, value);
+                  },
+                  child: const Text('Kurangi'),
+                ),
+              ],
+            ),
+      );
+      if (jumlah == null) return;
+
+      await FirestoreService.kurangiStokBarang(
+        barangId: barangId,
+        jumlah: jumlah,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Stok berhasil dikurangi')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengurangi stok: $error')),
+        );
+      }
+    } finally {
+      controller.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -143,14 +268,14 @@ class _BarangPageState extends State<BarangPage> {
               padding: const EdgeInsets.all(12),
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300, width: 1),
-                columnWidths: {
+                columnWidths: const {
                   0: FlexColumnWidth(0.8),
                   1: FlexColumnWidth(2),
-                  2: FlexColumnWidth(2),
-                  3: FlexColumnWidth(1.5),
-                  4: FlexColumnWidth(1.5),
-                  5: FlexColumnWidth(1.5),
-                  6: FlexColumnWidth(3),
+                  2: FlexColumnWidth(1.7),
+                  3: FlexColumnWidth(1.2),
+                  4: FlexColumnWidth(1.2),
+                  5: FlexColumnWidth(2),
+                  6: FlexColumnWidth(1.3),
                 },
                 children: [
                   // HEADER
@@ -160,9 +285,10 @@ class _BarangPageState extends State<BarangPage> {
                       _buildHeaderCell('No'),
                       _buildHeaderCell('Nama Barang'),
                       _buildHeaderCell('Kategori'),
-                      _buildHeaderCell('Stok'),
+                      _buildHeaderCell('Jumlah'),
                       _buildHeaderCell('Satuan'),
                       _buildHeaderCell('Keterangan'),
+                      _buildHeaderCell('Aksi'),
                     ],
                   ),
                   // DATA ROWS
@@ -170,9 +296,13 @@ class _BarangPageState extends State<BarangPage> {
                     final index = entry.key;
                     final doc = entry.value;
                     final data = doc.data() as Map<String, dynamic>;
-                    final stok = data['stok'] ?? 0;
-                    final satuan = data['satuan'] ?? 'pcs';
-                    final kategori = data['kategori'] ?? '-';
+                    final stok = (data['stok'] as num? ?? 0).toInt();
+                    final satuan = (data['satuan'] ?? 'pcs').toString();
+                    final kategori = (data['kategori'] ?? '-').toString();
+                    final namaBarang =
+                        (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                            .toString();
+                    final keterangan = (data['keterangan'] ?? '').toString();
                     final isAlternate = index % 2 == 0;
 
                     return TableRow(
@@ -184,17 +314,20 @@ class _BarangPageState extends State<BarangPage> {
                           (index + 1).toString(),
                           textAlign: TextAlign.center,
                         ),
+                        _buildDataCell(namaBarang),
                         GestureDetector(
                           onTap:
-                              () => showEditKategoriDialog(
-                                context,
-                                doc.id,
-                                kategori,
-                              ),
+                              _canManageStock
+                                  ? () => showEditKategoriDialog(
+                                    context,
+                                    doc.id,
+                                    kategori,
+                                  )
+                                  : null,
                           child: _buildDataCell(
                             kategori,
                             textAlign: TextAlign.center,
-                            isClickable: true,
+                            isClickable: _canManageStock,
                           ),
                         ),
                         _buildDataCell(
@@ -202,6 +335,34 @@ class _BarangPageState extends State<BarangPage> {
                           textAlign: TextAlign.center,
                         ),
                         _buildDataCell(satuan, textAlign: TextAlign.center),
+                        GestureDetector(
+                          onTap:
+                              _canManageStock
+                                  ? () => _editKeterangan(
+                                    context,
+                                    doc.id,
+                                    keterangan,
+                                  )
+                                  : null,
+                          child: _buildDataCell(
+                            keterangan.isEmpty ? '-' : keterangan,
+                            isClickable: _canManageStock,
+                          ),
+                        ),
+                        _canManageStock
+                            ? IconButton(
+                              tooltip: 'Kurangi stok',
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed:
+                                  () => _kurangiStok(
+                                    context,
+                                    doc.id,
+                                    namaBarang,
+                                    satuan,
+                                    stok,
+                                  ),
+                            )
+                            : const SizedBox.shrink(),
                       ],
                     );
                   }),

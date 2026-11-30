@@ -40,7 +40,11 @@ service cloud.firestore {
 
     match /barang/{document=**} {
       allow read: if signedIn();
-      allow create, update, delete: if canWriteInventory();
+      allow create, delete: if canWriteInventory();
+      allow update: if canWriteInventory()
+        && (role() in ['admin', 'staff']
+          || !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['stok', 'keterangan']));
     }
     match /pesanan/{document=**} {
       allow read: if signedIn();

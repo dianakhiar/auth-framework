@@ -73,6 +73,41 @@ class FirestoreService {
     ).update({'stok': FieldValue.increment(perubahan)});
   }
 
+  static Future<void> kurangiStokBarang({
+    required String barangId,
+    required int jumlah,
+  }) async {
+    if (jumlah <= 0) {
+      throw ArgumentError.value(jumlah, 'jumlah', 'Harus lebih dari 0');
+    }
+
+    final barangRef = FirestoreHelper.doc('barang', barangId);
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final barang = await transaction.get(barangRef);
+      if (!barang.exists) throw Exception('Barang tidak ditemukan');
+
+      final stok = barang.data()?['stok'];
+      if (stok is! num || stok < jumlah) {
+        throw Exception('Jumlah pengurangan melebihi stok yang tersedia');
+      }
+
+      transaction.update(barangRef, {
+        'stok': FieldValue.increment(-jumlah),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  static Future<void> updateKeteranganBarang({
+    required String barangId,
+    required String keterangan,
+  }) async {
+    await FirestoreHelper.doc('barang', barangId).update({
+      'keterangan': keterangan.trim(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   static Future<void> hapusBarang(String barangId) async {
     await FirestoreHelper.doc('barang', barangId).delete();
   }
