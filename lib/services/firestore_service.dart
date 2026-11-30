@@ -422,7 +422,7 @@ class FirestoreService {
   /// ================= BARANG KELUAR =================
   /// Mencatat penyerahan barang ke konveksi tanpa mengubah stok gudang.
   static Future<void> barangKeluar({
-    required String barangId,
+    String? barangId,
     required String namaBarang,
     required int jumlah,
     required String satuan,
@@ -439,17 +439,19 @@ class FirestoreService {
       throw ArgumentError.value(namaBarang, 'namaBarang', 'Tidak boleh kosong');
     }
 
-    final barangRef = FirestoreHelper.doc('barang', barangId);
     final keluarRef = FirestoreHelper.collection('barang_keluar').doc();
 
     await FirebaseFirestore.instance.runTransaction((tx) async {
-      final snap = await tx.get(barangRef);
-      if (!snap.exists) {
-        throw Exception('Barang tidak ditemukan');
+      if (barangId != null) {
+        final barangRef = FirestoreHelper.doc('barang', barangId);
+        final snap = await tx.get(barangRef);
+        if (!snap.exists) {
+          throw Exception('Barang tidak ditemukan');
+        }
       }
 
       tx.set(keluarRef, {
-        'barangId': barangId,
+        if (barangId != null) 'barangId': barangId,
         'namaBarang': namaBarang,
         'jumlah': jumlah,
         'satuan': satuan,

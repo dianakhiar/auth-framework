@@ -149,6 +149,11 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
           );
         },
       ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Tambah penyerahan ke konveksi',
+        onPressed: () => _dialogKeluar(),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
@@ -181,11 +186,11 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
   }
 
   Future<void> _dialogKeluar({
-    required String barangId,
-    required String namaBarang,
-    required String satuanBarang,
+    String? barangId,
+    String namaBarang = '',
+    String satuanBarang = 'pcs',
   }) async {
-    namaBarangCtrl.text = namaBarang;
+    namaBarangCtrl.text = namaBarang == '-' ? '' : namaBarang;
     jumlahCtrl.clear();
     konveksiCtrl.clear();
     satuan = daftarSatuan.contains(satuanBarang) ? satuanBarang : 'pcs';
