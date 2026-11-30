@@ -42,8 +42,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                   3: FlexColumnWidth(1.5),
                   4: FlexColumnWidth(1.5),
                   5: FlexColumnWidth(1.5),
-                  6: FlexColumnWidth(1.5),
-                  7: FlexColumnWidth(3),
+                  6: FlexColumnWidth(3),
                 },
                 children: [
                   // HEADER
