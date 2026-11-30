@@ -22,10 +22,9 @@ class FirestoreService {
   }
 
   static Future<void> tambahKategoriBarang(String nama) async {
-    await FirestoreHelper.collection('kategori_barang').add({
-      'nama': nama.trim(),
-      'createdAt': Timestamp.now(),
-    });
+    await FirestoreHelper.collection(
+      'kategori_barang',
+    ).add({'nama': nama.trim(), 'createdAt': Timestamp.now()});
   }
 
   static Future<void> updateKategoriBarang({
@@ -300,15 +299,23 @@ class FirestoreService {
   }
 
   /// ================= BARANG KELUAR =================
-  /// Mengurangi stok dan mencatat log barang keluar
+  /// Mencatat penyerahan barang ke konveksi tanpa mengubah stok gudang.
   static Future<void> barangKeluar({
     required String barangId,
     required String namaBarang,
     required int jumlah,
     required String satuan,
+    required String konveksi,
     required String keterangan,
     required Timestamp waktu,
   }) async {
+    if (jumlah <= 0) {
+      throw ArgumentError.value(jumlah, 'jumlah', 'Harus lebih dari 0');
+    }
+    if (konveksi.trim().isEmpty) {
+      throw ArgumentError.value(konveksi, 'konveksi', 'Tidak boleh kosong');
+    }
+
     final barangRef = FirestoreHelper.doc('barang', barangId);
     final keluarRef = FirestoreHelper.collection('barang_keluar').doc();
 
@@ -318,28 +325,12 @@ class FirestoreService {
         throw Exception('Barang tidak ditemukan');
       }
 
-      final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
-        jumlah,
-        fromUnit: satuan,
-        toUnit: snap.data()?['satuan'] ?? 'pcs',
-      );
-      final stokSaatIni = snap.data()?['stok'] ?? 0;
-      if (stokSaatIni < jumlahDalamSatuanBarang) {
-        throw Exception('Stok tidak cukup');
-      }
-
-      // Kurangi stok
-      tx.update(barangRef, {
-        'stok': FieldValue.increment(-jumlahDalamSatuanBarang),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      // Catat barang keluar
       tx.set(keluarRef, {
         'barangId': barangId,
         'namaBarang': namaBarang,
         'jumlah': jumlah,
         'satuan': satuan,
+        'konveksi': konveksi.trim(),
         'keterangan': keterangan,
         'user': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
         'waktu': waktu,

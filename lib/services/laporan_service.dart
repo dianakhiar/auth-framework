@@ -12,7 +12,8 @@ class LaporanService {
 
     // 1️⃣ BARANG MASUK MANUAL (data tunggal)
     final snapMasuk =
-        await _db.collection('barang_masuk')
+        await _db
+            .collection('barang_masuk')
             .where('waktu', isGreaterThanOrEqualTo: startTs)
             .where('waktu', isLessThanOrEqualTo: endTs)
             .orderBy('waktu')
@@ -32,7 +33,8 @@ class LaporanService {
 
     // 2️⃣ BARANG MASUK DARI PESANAN (data tunggal)
     final snapPesanan =
-        await _db.collection('pesanan')
+        await _db
+            .collection('pesanan')
             .where('jumlahDiterima', isGreaterThan: 0)
             .get();
 
@@ -65,9 +67,9 @@ class LaporanService {
     Timestamp startTs,
     Timestamp endTs,
   ) async {
-
     final snap =
-        await _db.collection('barang_keluar')
+        await _db
+            .collection('barang_keluar')
             .where('waktu', isGreaterThanOrEqualTo: startTs)
             .where('waktu', isLessThanOrEqualTo: endTs)
             .orderBy('waktu')
@@ -79,7 +81,8 @@ class LaporanService {
         'namaBarang': data['namaBarang'] ?? '-',
         'jumlah': data['jumlah'] ?? 0,
         'satuan': data['satuan'] ?? '-',
-        'user': data['email'] ?? '-',
+        'konveksi': data['konveksi'] ?? '-',
+        'user': data['user'] ?? data['email'] ?? '-',
         'waktu': (data['waktu'] as Timestamp).toDate(),
         'tipe': 'Keluar',
       };

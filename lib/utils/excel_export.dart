@@ -14,6 +14,7 @@ Future<void> exportExcel(List<Map<String, dynamic>> data) async {
     sheet.appendRow([
       TextCellValue('Tanggal'),
       TextCellValue('Barang'),
+      TextCellValue('Konveksi / Penerima'),
       TextCellValue('Jumlah'),
       TextCellValue('Satuan'),
       TextCellValue('User'),
@@ -26,7 +27,8 @@ Future<void> exportExcel(List<Map<String, dynamic>> data) async {
       sheet.appendRow([
         TextCellValue(df.format(item['waktu'] as DateTime)),
         TextCellValue(item['namaBarang'] ?? '-'),
-        IntCellValue(item['jumlah'] ?? 0),
+        TextCellValue(item['konveksi'] ?? '-'),
+        IntCellValue(item['jumlah'] ?? item['keluar'] ?? item['masuk'] ?? 0),
         TextCellValue(item['satuan'] ?? '-'),
         TextCellValue(item['user'] ?? '-'),
       ]);

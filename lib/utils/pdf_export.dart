@@ -19,7 +19,14 @@ Future<void> exportPdf(List<Map<String, dynamic>> data) async {
   final dateNow = DateFormat('dd MMMM yyyy', 'id_ID').format(DateTime.now());
 
   // Header table
-  final headers = ['Tanggal', 'Barang', 'Jumlah', 'Satuan', 'User'];
+  final headers = [
+    'Tanggal',
+    'Barang',
+    'Konveksi / Penerima',
+    'Jumlah',
+    'Satuan',
+    'User',
+  ];
 
   // Data rows
   final rows = <List<dynamic>>[];
@@ -27,7 +34,8 @@ Future<void> exportPdf(List<Map<String, dynamic>> data) async {
     rows.add([
       df.format(item['waktu']),
       item['namaBarang'],
-      item['jumlah'].toString(),
+      item['konveksi'] ?? '-',
+      (item['jumlah'] ?? item['keluar'] ?? item['masuk'] ?? 0).toString(),
       item['satuan'],
       item['user'],
     ]);
@@ -70,9 +78,10 @@ Future<void> exportPdf(List<Map<String, dynamic>> data) async {
               columnWidths: {
                 0: const pw.FlexColumnWidth(2),
                 1: const pw.FlexColumnWidth(3),
-                2: const pw.FlexColumnWidth(1.5),
+                2: const pw.FlexColumnWidth(2),
                 3: const pw.FlexColumnWidth(1.5),
                 4: const pw.FlexColumnWidth(1.5),
+                5: const pw.FlexColumnWidth(1.5),
               },
               children: [
                 // Header row

@@ -3,13 +3,11 @@ import '../services/auth_service.dart';
 import 'barang_page.dart';
 import 'masuk_page.dart';
 import 'keluar_page.dart';
-//import 'pesanan_page.dart';
 import 'laporan_page.dart';
 import 'user_management_page.dart';
 import 'pengaturan_kategori_page.dart';
 import '../auth/login_page.dart';
 import '../utils/role_helper.dart';
-//import 'menu_kombinasi_page.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -97,7 +95,7 @@ class _DashboardPageState extends State<DashboardPage> {
             _menu(context, "Barang Masuk", BarangMasukPage()),
 
           if (canAccess(role!, ['admin', 'staff']))
-            _menu(context, "Barang Keluar", BarangKeluarPage()),
+            _menu(context, "Serahkan Barang ke Konveksi", BarangKeluarPage()),
 
           if (canAccess(role!, ['admin', 'staff']))
             _menu(context, "Laporan", LaporanPage()),

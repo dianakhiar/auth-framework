@@ -126,6 +126,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                                 onPressed:
                                     () => _dialogMasuk(
                                       barangId: doc.id,
+                                      namaOrang: namaOrang,
                                       namaBarang: namaBarang,
                                       satuanBarang: satuanBarang,
                                     ),
@@ -148,8 +149,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
-        onPressed:
-            () => BarangDialogHelper.showTambahBarangDialog(context),
+        onPressed: () => BarangDialogHelper.showTambahBarangDialog(context),
       ),
     );
   }
@@ -184,6 +184,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
 
   Future<void> _dialogMasuk({
     required String barangId,
+    required String namaOrang,
     required String namaBarang,
     required String satuanBarang,
   }) async {

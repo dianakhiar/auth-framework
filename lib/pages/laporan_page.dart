@@ -71,6 +71,7 @@ class _LaporanPageState extends State<LaporanPage> {
             'masuk': m['jumlah'] ?? 0,
             'keluar': 0,
             'satuan': m['satuan'],
+            'konveksi': '-',
             'user': m['user'],
             'tipe': m['tipe'],
           });
@@ -83,6 +84,7 @@ class _LaporanPageState extends State<LaporanPage> {
             'masuk': 0,
             'keluar': k['jumlah'] ?? 0,
             'satuan': k['satuan'],
+            'konveksi': k['konveksi'] ?? '-',
             'user': k['user'],
             'tipe': k['tipe'],
           });
@@ -312,10 +314,11 @@ class _LaporanPageState extends State<LaporanPage> {
                                 columnWidths: const {
                                   0: FlexColumnWidth(2.5),
                                   1: FlexColumnWidth(3),
-                                  2: FlexColumnWidth(1.2),
+                                  2: FlexColumnWidth(1.4),
                                   3: FlexColumnWidth(1.2),
                                   4: FlexColumnWidth(1.2),
                                   5: FlexColumnWidth(1.5),
+                                  6: FlexColumnWidth(2),
                                 },
                                 children: [
                                   TableRow(
@@ -326,6 +329,7 @@ class _LaporanPageState extends State<LaporanPage> {
                                         [
                                           'Tanggal',
                                           'Nama Barang',
+                                          'Konveksi / Penerima',
                                           'Masuk',
                                           'Keluar',
                                           'Satuan',
@@ -339,6 +343,7 @@ class _LaporanPageState extends State<LaporanPage> {
                                           df.format(item['waktu']),
                                         ),
                                         _buildDataCell(item['namaBarang']),
+                                        _buildDataCell(item['konveksi'] ?? '-'),
                                         _buildDataCell(
                                           (item['masuk'] ?? 0).toString(),
                                           textAlign: TextAlign.center,
@@ -368,8 +373,9 @@ class _LaporanPageState extends State<LaporanPage> {
                                   0: FlexColumnWidth(2.5),
                                   1: FlexColumnWidth(3),
                                   2: FlexColumnWidth(1.5),
-                                  3: FlexColumnWidth(1.5),
+                                  3: FlexColumnWidth(2),
                                   4: FlexColumnWidth(1.5),
+                                  5: FlexColumnWidth(1.5),
                                 },
                                 children: [
                                   TableRow(
@@ -380,6 +386,7 @@ class _LaporanPageState extends State<LaporanPage> {
                                         [
                                           'Tanggal',
                                           'Nama Barang',
+                                          'Konveksi / Penerima',
                                           'Jumlah',
                                           'Satuan',
                                           'User',
@@ -392,6 +399,7 @@ class _LaporanPageState extends State<LaporanPage> {
                                           df.format(item['waktu']),
                                         ),
                                         _buildDataCell(item['namaBarang']),
+                                        _buildDataCell(item['konveksi'] ?? '-'),
                                         _buildDataCell(
                                           item['jumlah'].toString(),
                                           textAlign: TextAlign.center,

@@ -12,6 +12,8 @@ class BarangKeluarPage extends StatefulWidget {
 
 class _BarangKeluarPageState extends State<BarangKeluarPage> {
   final TextEditingController jumlahCtrl = TextEditingController();
+  final TextEditingController konveksiCtrl = TextEditingController();
+  final TextEditingController keteranganCtrl = TextEditingController();
   String satuan = 'pcs';
 
   final List<String> daftarSatuan = ['pcs', 'kodi'];
@@ -19,13 +21,15 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
   @override
   void dispose() {
     jumlahCtrl.dispose();
+    konveksiCtrl.dispose();
+    keteranganCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Barang Keluar')),
+      appBar: AppBar(title: const Text('Penyerahan ke Konveksi')),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirestoreService.getBarang(),
         builder: (context, snapshot) {
@@ -120,8 +124,8 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             ),
                             child: Center(
                               child: IconButton(
-                                tooltip: 'Kurangi stok',
-                                icon: const Icon(Icons.remove, size: 20),
+                                tooltip: 'Serahkan ke konveksi',
+                                icon: const Icon(Icons.outbox, size: 20),
                                 onPressed:
                                     () => _dialogKeluar(
                                       barangId: doc.id,
@@ -182,6 +186,8 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     required String satuanBarang,
   }) async {
     jumlahCtrl.clear();
+    konveksiCtrl.clear();
+    keteranganCtrl.clear();
     satuan = daftarSatuan.contains(satuanBarang) ? satuanBarang : 'pcs';
 
     await showDialog<void>(
@@ -190,14 +196,36 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
           (dialogContext) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
-                  title: Text('Barang Keluar - $namaBarang'),
+                  scrollable: true,
+                  title: Text('Serahkan Barang - $namaBarang'),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      const Text(
+                        'Catat penyerahan barang mentah ke konveksi. '
+                        'Stok gudang tidak akan berubah.',
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: konveksiCtrl,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama konveksi / penerima',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       TextField(
                         controller: jumlahCtrl,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(labelText: 'Jumlah'),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: keteranganCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Keterangan (opsional)',
+                        ),
                       ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
@@ -236,6 +264,17 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           );
                           return;
                         }
+                        final konveksi = konveksiCtrl.text.trim();
+                        if (konveksi.isEmpty) {
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Masukkan nama konveksi atau penerima.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
 
                         try {
                           await FirestoreService.barangKeluar(
@@ -243,7 +282,8 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             namaBarang: namaBarang,
                             jumlah: jumlah,
                             satuan: satuan,
-                            keterangan: 'sesuai kebutuhan',
+                            konveksi: konveksi,
+                            keterangan: keteranganCtrl.text.trim(),
                             waktu: Timestamp.now(),
                           );
 
@@ -252,7 +292,9 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           Navigator.pop(dialogContext);
                           ScaffoldMessenger.of(this.context).showSnackBar(
                             const SnackBar(
-                              content: Text('Barang keluar berhasil disimpan.'),
+                              content: Text(
+                                'Penyerahan barang berhasil dicatat. Stok gudang tidak berubah.',
+                              ),
                             ),
                           );
                         } catch (e) {
