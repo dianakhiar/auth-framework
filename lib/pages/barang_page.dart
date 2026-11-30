@@ -6,6 +6,7 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/export_service.dart';
 import '../auth/login_page.dart';
+import '../utils/barang_dialog_helper.dart';
 
 class BarangPage extends StatefulWidget {
   const BarangPage({super.key});
@@ -14,139 +15,12 @@ class BarangPage extends StatefulWidget {
 }
 
 class _BarangPageState extends State<BarangPage> {
-  final TextEditingController namaController = TextEditingController();
-  final TextEditingController namaBarangController = TextEditingController();
-  final TextEditingController stokController = TextEditingController();
-
-  String satuan = 'pcs';
-  String? selectedKategori;
-  final List<String> daftarSatuan = ['pcs', 'kodi'];
-  final List<String> daftarKategori = [
-    'Cutbray',
-    'Kulot',
-    'Balon',
-    'Rok',
-    'Lainnya',
-  ];
-
-  void showTambahBarangDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) {
-        return AlertDialog(
-          title: const Text("Tambah Barang"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: namaController,
-                decoration: const InputDecoration(labelText: "Nama"),
-              ),
-              const SizedBox(height: 8),
-              // NAMA BARANG
-              TextField(
-                controller: namaBarangController,
-                decoration: const InputDecoration(labelText: "Nama Barang"),
-              ),
-              const SizedBox(height: 8),
-
-              // JUMLAH (ANGKA SAJA)
-              TextField(
-                controller: stokController,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                enableInteractiveSelection: false,
-                decoration: const InputDecoration(labelText: "Jumlah"),
-              ),
-              const SizedBox(height: 8),
-
-              // SATUAN
-              DropdownButtonFormField<String>(
-                initialValue: satuan,
-                items:
-                    daftarSatuan
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                        .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    satuan = value!;
-                  });
-                },
-                decoration: const InputDecoration(labelText: "Satuan"),
-              ),
-              const SizedBox(height: 8),
-
-              // KATEGORI
-              DropdownButtonFormField<String>(
-                initialValue: selectedKategori,
-                items:
-                    daftarKategori
-                        .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                        .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    selectedKategori = value!;
-                  });
-                },
-                decoration: const InputDecoration(labelText: "Kategori"),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Batal"),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (namaController.text.trim().isEmpty ||
-                    stokController.text.trim().isEmpty) {
-                  return;
-                }
-
-                if (selectedKategori == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Pilih kategori terlebih dahulu'),
-                    ),
-                  );
-                  return;
-                }
-
-                await FirestoreService.tambahBarang(
-                  nama: namaController.text.trim(),
-                  namaBarang: namaBarangController.text.trim(),
-                  stok: int.parse(stokController.text),
-                  satuan: satuan,
-                  kategori: selectedKategori!,
-                );
-
-                namaController.clear();
-                stokController.clear();
-                satuan = 'pcs';
-                selectedKategori = null;
-                if (context.mounted) {
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text("Simpan"),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   void showEditKategoriDialog(
     BuildContext context,
     String docId,
     String kategoriSaat,
   ) {
-    // Validasi kategori, jika tidak ada di list gunakan default pertama
-    String tempKategori =
-        daftarKategori.contains(kategoriSaat)
-            ? kategoriSaat
-            : daftarKategori.first;
+    String tempKategori = kategoriSaat;
 
     showDialog(
       context: context,
@@ -156,16 +30,45 @@ class _BarangPageState extends State<BarangPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DropdownButtonFormField<String>(
-                initialValue: tempKategori,
-                items:
-                    daftarKategori
-                        .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                        .toList(),
-                onChanged: (value) {
-                  tempKategori = value!;
+              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: FirestoreService.getKategoriBarang(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Text('Gagal memuat kategori: ${snapshot.error}');
+                  }
+                  if (!snapshot.hasData) {
+                    return const LinearProgressIndicator();
+                  }
+
+                  final kategori =
+                      snapshot.data!.docs
+                          .map((doc) => (doc.data()['nama'] ?? '').toString())
+                          .where((nama) => nama.isNotEmpty)
+                          .toSet()
+                          .toList();
+                  if (tempKategori.isNotEmpty &&
+                      !kategori.contains(tempKategori)) {
+                    kategori.insert(0, tempKategori);
+                  }
+
+                  return DropdownButtonFormField<String>(
+                    initialValue:
+                        kategori.contains(tempKategori) ? tempKategori : null,
+                    items:
+                        kategori
+                            .map(
+                              (item) => DropdownMenuItem(
+                                value: item,
+                                child: Text(item),
+                              ),
+                            )
+                            .toList(),
+                    onChanged: (value) {
+                      if (value != null) tempKategori = value;
+                    },
+                    decoration: const InputDecoration(labelText: "Kategori"),
+                  );
                 },
-                decoration: const InputDecoration(labelText: "Kategori"),
               ),
             ],
           ),
@@ -310,7 +213,7 @@ class _BarangPageState extends State<BarangPage> {
       ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
-        onPressed: () => showTambahBarangDialog(context),
+        onPressed: () => BarangDialogHelper.showTambahBarangDialog(context),
       ),
     );
   }

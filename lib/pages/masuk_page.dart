@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../services/firestore_service.dart';
+import '../utils/barang_dialog_helper.dart';
 
 class BarangMasukPage extends StatefulWidget {
   const BarangMasukPage({super.key});
@@ -144,6 +145,11 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
             ),
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: const Icon(Icons.add),
+        onPressed:
+            () => BarangDialogHelper.showTambahBarangDialog(context),
       ),
     );
   }

@@ -15,6 +15,33 @@ class FirestoreService {
     ).orderBy('createdAt', descending: true).snapshots();
   }
 
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getKategoriBarang() {
+    return FirestoreHelper.collection(
+      'kategori_barang',
+    ).orderBy('nama').snapshots();
+  }
+
+  static Future<void> tambahKategoriBarang(String nama) async {
+    await FirestoreHelper.collection('kategori_barang').add({
+      'nama': nama.trim(),
+      'createdAt': Timestamp.now(),
+    });
+  }
+
+  static Future<void> updateKategoriBarang({
+    required String kategoriId,
+    required String nama,
+  }) async {
+    await FirestoreHelper.doc(
+      'kategori_barang',
+      kategoriId,
+    ).update({'nama': nama.trim()});
+  }
+
+  static Future<void> hapusKategoriBarang(String kategoriId) async {
+    await FirestoreHelper.doc('kategori_barang', kategoriId).delete();
+  }
+
   static Future<void> tambahBarang({
     required String nama,
     required String namaBarang,

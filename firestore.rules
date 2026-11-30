@@ -62,6 +62,10 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if canWriteInventory();
     }
+    match /kategori_barang/{document=**} {
+      allow read: if signedIn();
+      allow write: if canManage();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
