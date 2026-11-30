@@ -78,7 +78,7 @@ class _DashboardPageState extends State<DashboardPage> {
               await AuthService.logout();
 
               Navigator.pushAndRemoveUntil(
-                context,
+                !context.mounted ? context : context,
                 MaterialPageRoute(builder: (_) => LoginPage()),
                 (_) => false,
               );

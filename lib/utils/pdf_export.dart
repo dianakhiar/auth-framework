@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
@@ -92,21 +94,19 @@ Future<void> exportPdf(List<Map<String, dynamic>> data) async {
                           .toList(),
                 ),
                 // Data rows
-                ...rows
-                    .map(
-                      (row) => pw.TableRow(
-                        children:
-                            row
-                                .map(
-                                  (cell) => pw.Padding(
-                                    padding: pw.EdgeInsets.all(8),
-                                    child: pw.Text(cell.toString()),
-                                  ),
-                                )
-                                .toList(),
-                      ),
-                    )
-                    .toList(),
+                ...rows.map(
+                  (row) => pw.TableRow(
+                    children:
+                        row
+                            .map(
+                              (cell) => pw.Padding(
+                                padding: pw.EdgeInsets.all(8),
+                                child: pw.Text(cell.toString()),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
               ],
             ),
             pw.SizedBox(height: 20),

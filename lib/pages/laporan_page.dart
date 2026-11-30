@@ -147,7 +147,7 @@ class _LaporanPageState extends State<LaporanPage> {
     if (laporan.isEmpty) return;
     await exportExcel(laporan);
     ScaffoldMessenger.of(
-      context,
+      !mounted ? context : context,
     ).showSnackBar(const SnackBar(content: Text('Excel berhasil dibuat')));
   }
 
@@ -155,7 +155,7 @@ class _LaporanPageState extends State<LaporanPage> {
     if (laporan.isEmpty) return;
     await exportPdf(laporan);
     ScaffoldMessenger.of(
-      context,
+      !mounted ? context : context,
     ).showSnackBar(const SnackBar(content: Text('PDF berhasil dibuat')));
   }
 

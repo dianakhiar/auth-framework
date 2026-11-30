@@ -27,9 +27,9 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _editUser(
@@ -42,48 +42,54 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
     final changes = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Edit pengguna'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Nama'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: role,
-                decoration: const InputDecoration(labelText: 'Peran'),
-                items: _roles
-                    .map((item) => DropdownMenuItem(
-                          value: item,
-                          child: Text(item),
-                        ))
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) setDialogState(() => role = value);
-                },
-              ),
-            ],
+      builder:
+          (context) => StatefulBuilder(
+            builder:
+                (context, setDialogState) => AlertDialog(
+                  title: const Text('Edit pengguna'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: nameController,
+                        decoration: const InputDecoration(labelText: 'Nama'),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        initialValue: role,
+                        decoration: const InputDecoration(labelText: 'Peran'),
+                        items:
+                            _roles
+                                .map(
+                                  (item) => DropdownMenuItem(
+                                    value: item,
+                                    child: Text(item),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged: (value) {
+                          if (value != null) setDialogState(() => role = value);
+                        },
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Batal'),
+                    ),
+                    FilledButton(
+                      onPressed:
+                          () => Navigator.pop(context, {
+                            'name': nameController.text.trim(),
+                            'role': role,
+                            'active': true,
+                          }),
+                      child: const Text('Simpan'),
+                    ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, {
-                'name': nameController.text.trim(),
-                'role': role,
-                'active': true,
-              }),
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
-      ),
     );
     nameController.dispose();
 
@@ -91,14 +97,14 @@ class _UserManagementPageState extends State<UserManagementPage> {
     final currentRole = user.data()['role'] as String? ?? 'user';
     if (['admin', 'owner'].contains(currentRole) &&
         !['admin', 'owner'].contains(changes['role'])) {
-      final admins = await _users
-          .where('role', whereIn: ['admin', 'owner'])
-          .get();
-      final activeAdmins = admins.docs
-          .where((doc) => doc.data()['active'] != false)
-          .toList();
+      final admins =
+          await _users.where('role', whereIn: ['admin', 'owner']).get();
+      final activeAdmins =
+          admins.docs.where((doc) => doc.data()['active'] != false).toList();
       if (activeAdmins.length <= 1) {
-        _showMessage('Jadikan pengguna lain admin sebelum menurunkan admin terakhir.');
+        _showMessage(
+          'Jadikan pengguna lain admin sebelum menurunkan admin terakhir.',
+        );
         return;
       }
     }
@@ -123,36 +129,39 @@ class _UserManagementPageState extends State<UserManagementPage> {
       return;
     }
 
-    final admins = await _users
-        .where('role', whereIn: ['admin', 'owner'])
-        .get();
-    final activeAdmins = admins.docs
-        .where((doc) => doc.data()['active'] != false)
-        .toList();
+    final admins =
+        await _users.where('role', whereIn: ['admin', 'owner']).get();
+    final activeAdmins =
+        admins.docs.where((doc) => doc.data()['active'] != false).toList();
     if (['admin', 'owner'].contains(user.data()['role']) &&
         activeAdmins.length <= 1) {
-      _showMessage('Jadikan pengguna lain admin sebelum menghapus admin terakhir.');
+      _showMessage(
+        'Jadikan pengguna lain admin sebelum menghapus admin terakhir.',
+      );
       return;
     }
 
+    if (!mounted) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus profil pengguna?'),
-        content: Text(
-          'Profil ${user.data()['email'] ?? user.id} akan dihapus. Akun Firebase tetap ada, tetapi akses aplikasi dicabut.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Hapus profil pengguna?'),
+            content: Text(
+              'Profil ${user.data()['email'] ?? user.id} akan dihapus. Akun Firebase tetap ada, tetapi akses aplikasi dicabut.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Hapus profil'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus profil'),
-          ),
-        ],
-      ),
     );
     if (confirmed != true) return;
 
@@ -189,7 +198,9 @@ class _UserManagementPageState extends State<UserManagementPage> {
         stream: _users.orderBy('createdAt', descending: true).snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('Gagal memuat pengguna: ${snapshot.error}'));
+            return Center(
+              child: Text('Gagal memuat pengguna: ${snapshot.error}'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -199,30 +210,43 @@ class _UserManagementPageState extends State<UserManagementPage> {
           }
 
           return ListView(
-            children: snapshot.data!.docs.map((user) {
-              final data = user.data();
-              return ListTile(
-                leading: const Icon(Icons.account_circle_outlined),
-                title: Text(data['name'] as String? ?? data['email'] as String? ?? user.id),
-                subtitle: Text(
-                  '${data['email'] ?? ''} • ${data['role'] ?? 'user'}'
-                  '${data['active'] == false ? ' • nonaktif' : ''}',
-                ),
-                trailing: PopupMenuButton<String>(
-                  onSelected: (action) {
-                    if (action == 'edit') _editUser(user);
-                    if (action == 'delete') _deleteUser(user);
-                  },
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text(data['active'] == false ? 'Aktifkan' : 'Hapus profil'),
+            children:
+                snapshot.data!.docs.map((user) {
+                  final data = user.data();
+                  return ListTile(
+                    leading: const Icon(Icons.account_circle_outlined),
+                    title: Text(
+                      data['name'] as String? ??
+                          data['email'] as String? ??
+                          user.id,
                     ),
-                  ],
-                ),
-              );
-            }).toList(),
+                    subtitle: Text(
+                      '${data['email'] ?? ''} • ${data['role'] ?? 'user'}'
+                      '${data['active'] == false ? ' • nonaktif' : ''}',
+                    ),
+                    trailing: PopupMenuButton<String>(
+                      onSelected: (action) {
+                        if (action == 'edit') _editUser(user);
+                        if (action == 'delete') _deleteUser(user);
+                      },
+                      itemBuilder:
+                          (context) => [
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Text('Edit'),
+                            ),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text(
+                                data['active'] == false
+                                    ? 'Aktifkan'
+                                    : 'Hapus profil',
+                              ),
+                            ),
+                          ],
+                    ),
+                  );
+                }).toList(),
           );
         },
       ),

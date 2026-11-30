@@ -1,11 +1,11 @@
 class Barang {
   String id;
-  String nama;
+  String namaBarang;
   int stok;
 
-  Barang({required this.id, required this.nama, required this.stok});
+  Barang({required this.id, required this.namaBarang, required this.stok});
 
   Map<String, dynamic> toMap() {
-    return {'nama': nama, 'stok': stok};
+    return {'nama barang': namaBarang, 'stok': stok};
   }
 }

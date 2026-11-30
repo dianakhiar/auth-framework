@@ -21,7 +21,13 @@ class _BarangPageState extends State<BarangPage> {
   String satuan = 'pcs';
   String? selectedKategori;
   final List<String> daftarSatuan = ['pcs', 'kodi'];
-  final List<String> daftarKategori = ['Cutbray', 'Kulot', 'Balon', 'Lainnya'];
+  final List<String> daftarKategori = [
+    'Cutbray',
+    'Kulot',
+    'Balon',
+    'Rok',
+    'Lainnya',
+  ];
 
   void showTambahBarangDialog(BuildContext context) {
     showDialog(
@@ -383,7 +389,7 @@ class _BarangPageState extends State<BarangPage> {
       if (bytes == null) throw Exception('Gagal membaca file');
 
       // Tampilkan dialog konfirmasi
-      if (!mounted) return;
+      if (!context.mounted) return;
       showDialog(
         context: context,
         builder:
@@ -433,7 +439,7 @@ class _BarangPageState extends State<BarangPage> {
 
       final result = await FirestoreService.importStokDariExcel(bytes);
 
-      if (!mounted) return;
+      if (!context.mounted) return;
 
       final berhasil = result['berhasil'] as int;
       final gagal = result['gagal'] as int;

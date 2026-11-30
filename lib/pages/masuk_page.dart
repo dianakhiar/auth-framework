@@ -93,16 +93,13 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           (data['nama_barang'] ?? data['namaBarang'] ?? '-')
                               .toString();
                       final stok = (data['stok'] ?? 0).toString();
-                      final satuanBarang =
-                          (data['satuan'] ?? 'pcs').toString();
-                      final keterangan =
-                          (data['keterangan'] ?? '-').toString();
+                      final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                      final keterangan = (data['keterangan'] ?? '-').toString();
 
                       return TableRow(
                         decoration: BoxDecoration(
-                          color: index.isEven
-                              ? Colors.grey.shade50
-                              : Colors.white,
+                          color:
+                              index.isEven ? Colors.grey.shade50 : Colors.white,
                         ),
                         children: [
                           _buildDataCell(
@@ -125,11 +122,12 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                               child: IconButton(
                                 tooltip: 'Tambah stok',
                                 icon: const Icon(Icons.add, size: 20),
-                                onPressed: () => _dialogMasuk(
-                                  barangId: doc.id,
-                                  namaBarang: namaBarang,
-                                  satuanBarang: satuanBarang,
-                                ),
+                                onPressed:
+                                    () => _dialogMasuk(
+                                      barangId: doc.id,
+                                      namaBarang: namaBarang,
+                                      satuanBarang: satuanBarang,
+                                    ),
                               ),
                             ),
                           ),
@@ -165,10 +163,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
     );
   }
 
-  Widget _buildDataCell(
-    String text, {
-    TextAlign textAlign = TextAlign.left,
-  }) {
+  Widget _buildDataCell(String text, {TextAlign textAlign = TextAlign.left}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       child: Text(
@@ -191,82 +186,89 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
 
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text('Barang Masuk - $namaBarang'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: jumlahCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Jumlah'),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: satuan,
-                items: daftarSatuan
-                    .map((item) => DropdownMenuItem(
-                          value: item,
-                          child: Text(item),
-                        ))
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setDialogState(() => satuan = value);
-                  }
-                },
-                decoration: const InputDecoration(labelText: 'Satuan'),
-              ),
-            ],
+      builder:
+          (dialogContext) => StatefulBuilder(
+            builder:
+                (context, setDialogState) => AlertDialog(
+                  title: Text('Barang Masuk - $namaBarang'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: jumlahCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Jumlah'),
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: satuan,
+                        items:
+                            daftarSatuan
+                                .map(
+                                  (item) => DropdownMenuItem(
+                                    value: item,
+                                    child: Text(item),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setDialogState(() => satuan = value);
+                          }
+                        },
+                        decoration: const InputDecoration(labelText: 'Satuan'),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Batal'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        final jumlah = int.tryParse(jumlahCtrl.text.trim());
+                        if (jumlah == null || jumlah <= 0) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Masukkan jumlah lebih dari 0.'),
+                            ),
+                          );
+                          return;
+                        }
+
+                        try {
+                          await FirestoreService.barangMasuk(
+                            barangId: barangId,
+                            namaBarang: namaBarang,
+                            jumlah: jumlah,
+                            satuan: satuan,
+                            keterangan: 'sesuai kebutuhan',
+                            waktu: DateTime.now(),
+                          );
+
+                          if (!mounted || !dialogContext.mounted) return;
+                          jumlahCtrl.clear();
+                          Navigator.pop(dialogContext);
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Barang masuk berhasil disimpan.'),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!mounted || !dialogContext.mounted) return;
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            SnackBar(
+                              content: Text('Gagal menyimpan barang masuk: $e'),
+                            ),
+                          );
+                        }
+                      },
+                      child: const Text('Simpan'),
+                    ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final jumlah = int.tryParse(jumlahCtrl.text.trim());
-                if (jumlah == null || jumlah <= 0) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Masukkan jumlah lebih dari 0.'),
-                    ),
-                  );
-                  return;
-                }
-
-                try {
-                  await FirestoreService.barangMasuk(
-                    barangId: barangId,
-                    namaBarang: namaBarang,
-                    jumlah: jumlah,
-                    satuan: satuan,
-                    keterangan: 'sesuai kebutuhan',
-                    waktu: DateTime.now(),
-                  );
-
-                  if (!mounted) return;
-                  jumlahCtrl.clear();
-                  Navigator.pop(dialogContext);
-                  ScaffoldMessenger.of(this.context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Barang masuk berhasil disimpan.'),
-                    ),
-                  );
-                } catch (e) {
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(this.context).showSnackBar(
-                    SnackBar(content: Text('Gagal menyimpan barang masuk: $e')),
-                  );
-                }
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

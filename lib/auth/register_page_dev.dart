@@ -108,8 +108,9 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
     } catch (e) {
       _showMessage('Gagal mendaftar: $e');
     } finally {
-      if (!mounted) return;
-      setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 

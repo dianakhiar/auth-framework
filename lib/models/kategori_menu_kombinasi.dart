@@ -2,14 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class KategoriMenuKombinasi {
   String id;
-  String nama; // Contoh: "Nasi", "Lauk", "Sambal", dll
+  String namaBarang; // Contoh: "Celana", "Rok", "Curbray", dll
   List<String> pilihan; // Contoh: ["Nasi Putih", "Nasi Kuning", "Mie"]
   int urutan; // Urutan kolom (1-5)
   DateTime createdAt;
 
   KategoriMenuKombinasi({
     required this.id,
-    required this.nama,
+    required this.namaBarang,
     required this.pilihan,
     required this.urutan,
     required this.createdAt,
@@ -17,7 +17,7 @@ class KategoriMenuKombinasi {
 
   Map<String, dynamic> toMap() {
     return {
-      'nama': nama,
+      'nama barang': namaBarang,
       'pilihan': pilihan,
       'urutan': urutan,
       'createdAt': Timestamp.fromDate(createdAt),
@@ -39,7 +39,7 @@ class KategoriMenuKombinasi {
 
     return KategoriMenuKombinasi(
       id: id,
-      nama: data['nama'] ?? '',
+      namaBarang: data['nama barang'] ?? '',
       pilihan: parsedPilihan,
       urutan: data['urutan'] ?? 1,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),

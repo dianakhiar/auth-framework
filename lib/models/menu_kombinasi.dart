@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MenuKombinasi {
   String id;
-  String nama;
+  String namaBarang;
   String deskripsi;
   List<IngredientItem> ingredients;
   Map<String, String>
@@ -11,7 +11,7 @@ class MenuKombinasi {
 
   MenuKombinasi({
     required this.id,
-    required this.nama,
+    required this.namaBarang,
     required this.deskripsi,
     required this.ingredients,
     required this.kolom,
@@ -20,7 +20,7 @@ class MenuKombinasi {
 
   Map<String, dynamic> toMap() {
     return {
-      'nama': nama,
+      'nama barang': namaBarang,
       'deskripsi': deskripsi,
       'ingredients': ingredients.map((ing) => ing.toMap()).toList(),
       'kolom': kolom,
@@ -63,7 +63,7 @@ class MenuKombinasi {
 
     return MenuKombinasi(
       id: id,
-      nama: data['nama'] ?? '',
+      namaBarang: data['nama barang'] ?? '',
       deskripsi: data['deskripsi'] ?? '',
       ingredients: parsedIngredients,
       kolom: parsedKolom,

@@ -46,7 +46,7 @@ class ExportService {
     for (var doc in snapshot.docs) {
       sheetObject
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-          .value = TextCellValue(doc['nama'] ?? '-');
+          .value = TextCellValue(doc['nama Barang'] ?? '-');
       sheetObject
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
           .value = IntCellValue(doc['stok'] ?? 0);
