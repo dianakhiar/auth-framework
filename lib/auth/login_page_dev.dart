@@ -51,189 +51,184 @@ class _DevLoginPageState extends State<DevLoginPage> {
     return true;
   }
 
-
-@override
-Widget build(BuildContext context) {
-  return Scaffold(
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 430),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // LOGO
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Image.asset(
-                      'assets/logo-mbg.png',
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // JUDUL
-                  Text(
-                    'GUDANG LA GROSIR',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  const Text(
-                    'Manajemen Gudang',
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // EMAIL
-                  TextField(
-                    controller: emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // PASSWORD
-                  TextField(
-                    controller: passCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // TOMBOL LOGIN
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: loading
-                          ? null
-                          : () async {
-                              if (!_validate()) return;
-
-                              setState(() => loading = true);
-
-                              try {
-                                await AuthService.login(
-                                  email: emailCtrl.text.trim(),
-                                  password: passCtrl.text.trim(),
-                                );
-
-                                if (!context.mounted) return;
-
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => DashboardPage(),
-                                  ),
-                                );
-                              } catch (e) {
-                                if (!context.mounted) return;
-                                _showError(e.toString());
-                              } finally {
-                                if (context.mounted) {
-                                  setState(() => loading = false);
-                                }
-                              }
-                            },
-                      child: loading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text('LOGIN'),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // DAFTAR AKUN
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const DevRegisterPage(),
-                        ),
-                      );
-                    },
-                    child: const Text('Belum punya akun? Daftar di sini'),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // FOOTER
-                  const Text(
-                    'SELAMAT DATANG DI APLIKASI GUDANG LA GROSIR',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 430),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // LOGO
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.asset(
+                        'assets/logo-la.png',
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
                       ),
-                      children: [
-                        const TextSpan(text: 'Created by '),
-                        TextSpan(
-                          text: 'lm-Digital',
-                          style: const TextStyle(
-                            color: Colors.blue,
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer: TapGestureRecognizer()
-                            ..onTap = () async {
-                              final url = Uri.parse(
-                                'https://lm-digital.com',
-                              );
-
-                              if (await canLaunchUrl(url)) {
-                                await launchUrl(
-                                  url,
-                                  mode: LaunchMode.externalApplication,
-                                );
-                              }
-                            },
-                        ),
-                      ],
                     ),
-                  ),
-                ],
+
+                    const SizedBox(height: 12),
+
+                    // JUDUL
+                    Text(
+                      'GUDANG LA GROSIR',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                      textAlign: TextAlign.center,
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    const Text('Manajemen Gudang', textAlign: TextAlign.center),
+
+                    const SizedBox(height: 24),
+
+                    // EMAIL
+                    TextField(
+                      controller: emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // PASSWORD
+                    TextField(
+                      controller: passCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: Icon(Icons.lock_outline),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // TOMBOL LOGIN
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed:
+                            loading
+                                ? null
+                                : () async {
+                                  if (!_validate()) return;
+
+                                  setState(() => loading = true);
+
+                                  try {
+                                    await AuthService.login(
+                                      email: emailCtrl.text.trim(),
+                                      password: passCtrl.text.trim(),
+                                    );
+
+                                    if (!context.mounted) return;
+
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => DashboardPage(),
+                                      ),
+                                    );
+                                  } catch (e) {
+                                    if (!context.mounted) return;
+                                    _showError(e.toString());
+                                  } finally {
+                                    if (context.mounted) {
+                                      setState(() => loading = false);
+                                    }
+                                  }
+                                },
+                        child:
+                            loading
+                                ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : const Text('LOGIN'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // DAFTAR AKUN
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const DevRegisterPage(),
+                          ),
+                        );
+                      },
+                      child: const Text('Belum punya akun? Daftar di sini'),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // FOOTER
+                    const Text(
+                      'SELAMAT DATANG DI APLIKASI GUDANG LA GROSIR',
+                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      textAlign: TextAlign.center,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
+                        children: [
+                          const TextSpan(text: 'Created by '),
+                          TextSpan(
+                            text: 'lm-Digital',
+                            style: const TextStyle(
+                              color: Colors.blue,
+                              decoration: TextDecoration.underline,
+                            ),
+                            recognizer:
+                                TapGestureRecognizer()
+                                  ..onTap = () async {
+                                    final url = Uri.parse(
+                                      'https://lm-digital.com',
+                                    );
+
+                                    if (await canLaunchUrl(url)) {
+                                      await launchUrl(
+                                        url,
+                                        mode: LaunchMode.externalApplication,
+                                      );
+                                    }
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 }
