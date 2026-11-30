@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:excel/excel.dart';
 
@@ -13,6 +15,12 @@ class FirestoreService {
     return FirestoreHelper.collection(
       'barang',
     ).orderBy('createdAt', descending: true).snapshots();
+  }
+
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getPenyerahanKonveksi() {
+    return FirestoreHelper.collection(
+      'barang_keluar',
+    ).orderBy('waktu', descending: true).snapshots();
   }
 
   static Stream<QuerySnapshot<Map<String, dynamic>>> getKategoriBarang() {
@@ -109,6 +117,119 @@ class FirestoreService {
         'waktu': Timestamp.fromDate(waktu),
         'createdAt': FieldValue.serverTimestamp(),
       });
+    });
+  }
+
+  static Future<void> terimaHasilKonveksi({
+    required String penyerahanId,
+    required String namaBarangJadi,
+    required int jumlah,
+    required String satuan,
+    required String kategori,
+    required DateTime waktu,
+  }) async {
+    if (jumlah <= 0) {
+      throw ArgumentError.value(jumlah, 'jumlah', 'Harus lebih dari 0');
+    }
+
+    final user = FirebaseAuth.instance.currentUser!;
+    final penyerahanRef = FirestoreHelper.doc('barang_keluar', penyerahanId);
+    final barangCollection = FirestoreHelper.collection('barang');
+    final namaBarang = namaBarangJadi.trim();
+
+    if (namaBarang.isEmpty) {
+      throw ArgumentError.value(
+        namaBarangJadi,
+        'namaBarangJadi',
+        'Tidak boleh kosong',
+      );
+    }
+
+    final matchingName =
+        await barangCollection
+            .where('nama_barang', isEqualTo: namaBarang)
+            .get();
+    final matchingLegacyName =
+        await barangCollection.where('namaBarang', isEqualTo: namaBarang).get();
+    final matches =
+        {
+          for (final doc in matchingName.docs) doc.id: doc,
+          for (final doc in matchingLegacyName.docs) doc.id: doc,
+        }.values.toList();
+
+    final matchingCategory =
+        matches.where((doc) => doc.data()['kategori'] == kategori).toList();
+    if (matchingCategory.length > 1) {
+      throw Exception(
+        'Ada lebih dari satu data barang bernama "$namaBarang" '
+        'dengan kategori "$kategori". Rapikan data barang terlebih dahulu.',
+      );
+    }
+
+    final canonicalBarangId =
+        sha256.convert(utf8.encode(namaBarang.toLowerCase())).toString();
+    late final DocumentReference<Map<String, dynamic>> barangRef;
+    if (matchingCategory.isNotEmpty) {
+      barangRef = matchingCategory.single.reference;
+    } else if (matches.isEmpty) {
+      barangRef = barangCollection.doc(canonicalBarangId);
+    } else {
+      barangRef = barangCollection.doc();
+    }
+
+    await FirebaseFirestore.instance.runTransaction((tx) async {
+      final penyerahanSnap = await tx.get(penyerahanRef);
+      if (!penyerahanSnap.exists) {
+        throw Exception('Data penyerahan ke konveksi tidak ditemukan');
+      }
+
+      final barangSnap = await tx.get(barangRef);
+
+      final penyerahan = penyerahanSnap.data()!;
+      final barangMasukRef = FirestoreHelper.collection('barang_masuk').doc();
+      final dataMasuk = <String, dynamic>{
+        'barangId': barangRef.id,
+        'namaBarang': namaBarang,
+        'jumlah': jumlah,
+        'satuan': satuan,
+        'kategori': kategori,
+        'keterangan': 'Hasil konveksi',
+        'penyerahanId': penyerahanId,
+        'bahanDiserahkan': penyerahan['namaBarang'] ?? '-',
+        'jumlahBahanDiserahkan': penyerahan['jumlah'] ?? 0,
+        'satuanBahanDiserahkan': penyerahan['satuan'] ?? '-',
+        'konveksi': penyerahan['konveksi'] ?? '-',
+        'uid': user.uid,
+        'email': user.email,
+        'user': user.email ?? user.uid,
+        'waktu': Timestamp.fromDate(waktu),
+        'createdAt': FieldValue.serverTimestamp(),
+      };
+
+      if (!barangSnap.exists) {
+        tx.set(barangRef, {
+          'nama': penyerahan['konveksi'] ?? '',
+          'nama_barang': namaBarang,
+          'stok': jumlah,
+          'satuan': satuan,
+          'kategori': kategori,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      } else {
+        final existing = barangSnap.data()!;
+        final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
+          jumlah,
+          fromUnit: satuan,
+          toUnit: existing['satuan'] as String? ?? 'pcs',
+        );
+        tx.update(barangRef, {
+          'stok': FieldValue.increment(jumlahDalamSatuanBarang),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        dataMasuk['kategori'] = existing['kategori'] ?? kategori;
+      }
+
+      tx.set(barangMasukRef, dataMasuk);
     });
   }
 
@@ -306,7 +427,6 @@ class FirestoreService {
     required int jumlah,
     required String satuan,
     required String konveksi,
-    required String keterangan,
     required Timestamp waktu,
   }) async {
     if (jumlah <= 0) {
@@ -314,6 +434,9 @@ class FirestoreService {
     }
     if (konveksi.trim().isEmpty) {
       throw ArgumentError.value(konveksi, 'konveksi', 'Tidak boleh kosong');
+    }
+    if (namaBarang.trim().isEmpty) {
+      throw ArgumentError.value(namaBarang, 'namaBarang', 'Tidak boleh kosong');
     }
 
     final barangRef = FirestoreHelper.doc('barang', barangId);
@@ -331,7 +454,6 @@ class FirestoreService {
         'jumlah': jumlah,
         'satuan': satuan,
         'konveksi': konveksi.trim(),
-        'keterangan': keterangan,
         'user': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
         'waktu': waktu,
         'createdAt': FieldValue.serverTimestamp(),

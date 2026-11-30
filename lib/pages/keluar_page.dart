@@ -11,18 +11,18 @@ class BarangKeluarPage extends StatefulWidget {
 }
 
 class _BarangKeluarPageState extends State<BarangKeluarPage> {
+  final TextEditingController namaBarangCtrl = TextEditingController();
   final TextEditingController jumlahCtrl = TextEditingController();
   final TextEditingController konveksiCtrl = TextEditingController();
-  final TextEditingController keteranganCtrl = TextEditingController();
   String satuan = 'pcs';
 
   final List<String> daftarSatuan = ['pcs', 'kodi'];
 
   @override
   void dispose() {
+    namaBarangCtrl.dispose();
     jumlahCtrl.dispose();
     konveksiCtrl.dispose();
-    keteranganCtrl.dispose();
     super.dispose();
   }
 
@@ -185,9 +185,9 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     required String namaBarang,
     required String satuanBarang,
   }) async {
+    namaBarangCtrl.text = namaBarang;
     jumlahCtrl.clear();
     konveksiCtrl.clear();
-    keteranganCtrl.clear();
     satuan = daftarSatuan.contains(satuanBarang) ? satuanBarang : 'pcs';
 
     await showDialog<void>(
@@ -197,7 +197,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
             builder:
                 (context, setDialogState) => AlertDialog(
                   scrollable: true,
-                  title: Text('Serahkan Barang - $namaBarang'),
+                  title: const Text('Serahkan Barang ke Konveksi'),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -210,21 +210,23 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                         controller: konveksiCtrl,
                         textCapitalization: TextCapitalization.words,
                         decoration: const InputDecoration(
-                          labelText: 'Nama konveksi / penerima',
+                          labelText: 'Nama konveksi',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: namaBarangCtrl,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama barang',
                         ),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: jumlahCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Jumlah'),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: keteranganCtrl,
-                        textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
-                          labelText: 'Keterangan (opsional)',
+                          labelText: 'Jumlah barang',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -244,7 +246,9 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             setDialogState(() => satuan = value);
                           }
                         },
-                        decoration: const InputDecoration(labelText: 'Satuan'),
+                        decoration: const InputDecoration(
+                          labelText: 'Satuan barang',
+                        ),
                       ),
                     ],
                   ),
@@ -256,6 +260,8 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                     ElevatedButton(
                       onPressed: () async {
                         final jumlah = int.tryParse(jumlahCtrl.text.trim());
+                        final konveksi = konveksiCtrl.text.trim();
+                        final namaBarangDiserahkan = namaBarangCtrl.text.trim();
                         if (jumlah == null || jumlah <= 0) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -264,12 +270,11 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           );
                           return;
                         }
-                        final konveksi = konveksiCtrl.text.trim();
-                        if (konveksi.isEmpty) {
+                        if (konveksi.isEmpty || namaBarangDiserahkan.isEmpty) {
                           ScaffoldMessenger.of(this.context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Masukkan nama konveksi atau penerima.',
+                                'Nama konveksi dan nama barang wajib diisi.',
                               ),
                             ),
                           );
@@ -279,15 +284,15 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                         try {
                           await FirestoreService.barangKeluar(
                             barangId: barangId,
-                            namaBarang: namaBarang,
+                            namaBarang: namaBarangDiserahkan,
                             jumlah: jumlah,
                             satuan: satuan,
                             konveksi: konveksi,
-                            keterangan: keteranganCtrl.text.trim(),
                             waktu: Timestamp.now(),
                           );
 
                           if (!mounted || !dialogContext.mounted) return;
+                          namaBarangCtrl.clear();
                           jumlahCtrl.clear();
                           Navigator.pop(dialogContext);
                           ScaffoldMessenger.of(this.context).showSnackBar(

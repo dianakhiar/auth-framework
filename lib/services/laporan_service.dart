@@ -25,6 +25,8 @@ class LaporanService {
         'namaBarang': data['namaBarang'] ?? '-',
         'jumlah': data['jumlah'] ?? 0,
         'satuan': data['satuan'] ?? '-',
+        'konveksi': data['konveksi'] ?? '-',
+        'bahanDiserahkan': data['bahanDiserahkan'] ?? '-',
         'user': data['email'] ?? '-',
         'waktu': (data['waktu'] as Timestamp).toDate(),
         'tipe': 'Manual',

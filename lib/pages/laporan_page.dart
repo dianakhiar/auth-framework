@@ -71,7 +71,7 @@ class _LaporanPageState extends State<LaporanPage> {
             'masuk': m['jumlah'] ?? 0,
             'keluar': 0,
             'satuan': m['satuan'],
-            'konveksi': '-',
+            'konveksi': m['konveksi'] ?? '-',
             'user': m['user'],
             'tipe': m['tipe'],
           });
