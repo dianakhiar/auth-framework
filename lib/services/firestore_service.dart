@@ -86,95 +86,6 @@ class FirestoreService {
     });
   }
 
-  /// ================= PESANAN =================
-
-  static Stream<QuerySnapshot<Map<String, dynamic>>> getPesanan() {
-    return FirestoreHelper.collection(
-      'pesanan',
-    ).orderBy('tanggalPesanan', descending: false).snapshots();
-  }
-
-  static Future<void> buatPesanan({
-    required String barangId,
-    required String namaBarang,
-    required int jumlahPesanan,
-    required String satuan,
-    required DateTime? tanggalPesanan,
-  }) async {
-    await FirestoreHelper.collection('pesanan').add({
-      'barangId': barangId,
-      'namaBarang': namaBarang,
-      'jumlahPesan': jumlahPesanan,
-      'jumlahDiterima': 0,
-      'satuan': satuan,
-      'tanggalPesanan': Timestamp.fromDate(tanggalPesanan ?? DateTime.now()),
-      'status': 'DIPESAN',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  }
-
-  static Future<void> terimaPesanan({
-    required String pesananId,
-    required int jumlahTerima,
-    required String keterangan,
-  }) async {
-    final pesananRef = FirestoreHelper.doc('pesanan', pesananId);
-
-    await FirebaseFirestore.instance.runTransaction((tx) async {
-      final pesananSnap = await tx.get(pesananRef);
-      if (!pesananSnap.exists) {
-        throw Exception('Pesanan tidak ditemukan');
-      }
-
-      final data = pesananSnap.data()!;
-
-      final String barangId = data['barangId'];
-      final int jumlahPesan = data['jumlahPesan'] ?? 0;
-      final int sudahDiterima = data['jumlahDiterima'] ?? 0;
-
-      final int sisa = jumlahPesan - sudahDiterima;
-      if (jumlahTerima <= 0 || jumlahTerima > sisa) {
-        throw Exception('Jumlah diterima tidak valid');
-      }
-
-      final barangRef = FirestoreHelper.doc('barang', barangId);
-      final barangSnap = await tx.get(barangRef);
-      if (!barangSnap.exists) throw Exception('Barang tidak ditemukan');
-      final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
-        jumlahTerima,
-        fromUnit: data['satuan'] ?? 'pcs',
-        toUnit: barangSnap.data()?['satuan'] ?? 'pcs',
-      );
-
-      // Kurangi stok barang
-      tx.update(barangRef, {
-        'stok': FieldValue.increment(-jumlahDalamSatuanBarang),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      final totalDiterimaBaru = sudahDiterima + jumlahTerima;
-
-      String statusBaru = 'DIPESAN';
-      if (totalDiterimaBaru >= jumlahPesan) {
-        statusBaru = 'LENGKAP';
-      } else if (totalDiterimaBaru > 0) {
-        statusBaru = 'SEBAGIAN';
-      }
-
-      // Update pesanan
-      tx.update(pesananRef, {
-        'jumlahDiterima': totalDiterimaBaru,
-        'status': statusBaru,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      // 🔁 Jika pesanan ini bagian dari MENU → update status MENU
-      if (data['menuPesananId'] != null) {
-        await updateMenuPesananStatus(menuPesananId: data['menuPesananId']);
-      }
-    });
-  }
-
   /// ================= LAPORAN =================
 
   static Stream<QuerySnapshot<Map<String, dynamic>>> laporanBarangMasuk(
@@ -201,67 +112,6 @@ class FirestoreService {
         .where('waktu', isGreaterThanOrEqualTo: start)
         .where('waktu', isLessThanOrEqualTo: end)
         .snapshots();
-  }
-
-  // ================= UPDATE STATUS MENU BERDASARKAN INGREDIENTS =================
-  /// Hitung dan update status pesanan MENU berdasarkan status ingredients-nya
-  /// Status MENU akan berubah ke LENGKAP jika semua ingredients LENGKAP
-  /// Status MENU akan berubah ke SEBAGIAN jika ada ingredients yang sudah diterima
-  static Future<void> updateMenuPesananStatus({
-    required String menuPesananId,
-  }) async {
-    final menuRef = FirestoreHelper.collection('pesanan').doc(menuPesananId);
-    final menuSnap = await menuRef.get();
-
-    if (!menuSnap.exists) throw Exception('Menu pesanan tidak ditemukan');
-
-    final menuData = menuSnap.data() as Map<String, dynamic>;
-    final ingredients = List<Map<String, dynamic>>.from(
-      (menuData['ingredients'] as List? ?? []).map(
-        (e) => Map<String, dynamic>.from(e),
-      ),
-    );
-
-    if (ingredients.isEmpty) return;
-
-    // Hitung status berdasarkan setiap ingredient
-    int allComplete = 0;
-    int anyPartial = 0;
-
-    for (final ing in ingredients) {
-      final jumlahPesanan = ing['jumlah'] as int? ?? 0;
-      final jumlahDiterima = ing['jumlahDiterima'] as int? ?? 0;
-
-      if (jumlahDiterima >= jumlahPesanan) {
-        allComplete++;
-      } else if (jumlahDiterima > 0) {
-        anyPartial = 1;
-      }
-    }
-
-    String newStatus = 'DIPESAN';
-    if (allComplete == ingredients.length) {
-      // Semua ingredients lengkap
-      newStatus = 'LENGKAP';
-    } else if (allComplete > 0 || anyPartial == 1) {
-      // Ada yang sudah diterima sebagian atau beberapa complete
-      newStatus = 'SEBAGIAN';
-    }
-
-    // Update status menu
-    await menuRef.update({'status': newStatus});
-  }
-
-  //=========== BATALKAN PESANAN =================
-  static Future<void> batalkanPesanan({required String pesananId}) async {
-    await FirestoreHelper.collection(
-      'pesanan',
-    ).doc(pesananId).update({'status': 'BATAL'});
-  }
-
-  //=========== HAPUS PESANAN SELESAI =================
-  static Future<void> hapusPesanan({required String pesananId}) async {
-    await FirestoreHelper.collection('pesanan').doc(pesananId).delete();
   }
 
   // ================= MENU KOMBINASI =================
@@ -345,63 +195,6 @@ class FirestoreService {
     await FirestoreHelper.collection('menu_kombinasi').doc(menuId).delete();
   }
 
-  // Buat pesanan dari menu kombinasi (otomatis menambah semua ingredients)
-  static Future<void> buatPesananDariMenu({
-    required String menuId,
-    required String namaMenu,
-    required List<Map<String, dynamic>> ingredients,
-    required int jumlahPorsi,
-    DateTime? tanggalPesanan,
-  }) async {
-    final tglPesan = tanggalPesanan ?? DateTime.now();
-    // Buat dokumen pesanan menu, lalu buat juga pesanan terpisah untuk
-    // setiap ingredient agar muncul di daftar pesanan (tipe BARANG).
-    final menuRef = FirestoreHelper.collection('pesanan').doc();
-    final batch = FirestoreHelper.batch();
-
-    batch.set(menuRef, {
-      'menuId': menuId,
-      'namaMenu': namaMenu,
-      'jumlahPorsi': jumlahPorsi,
-      'ingredients':
-          ingredients.map((ing) {
-            return {
-              'barangId': ing['barangId'],
-              'namaBarang': ing['namaBarang'],
-              'jumlah': (ing['jumlah'] as int) * jumlahPorsi,
-              'satuan': ing['satuan'],
-              'jumlahDiterima': 0,
-              'status': 'DIPESAN',
-            };
-          }).toList(),
-      'status': 'DIPESAN',
-      'tipeOrder': 'MENU', // untuk membedakan dari order normal
-      'tanggalPesanan': Timestamp.fromDate(tglPesan),
-      'createdAt': Timestamp.now(),
-    });
-
-    // Untuk setiap ingredient, buat juga pesanan BARANG yang terhubung ke menu
-    for (final ing in ingredients) {
-      final ingJumlah = (ing['jumlah'] as int) * jumlahPorsi;
-      final ingRef = FirestoreHelper.collection('pesanan').doc();
-      batch.set(ingRef, {
-        'barangId': ing['barangId'],
-        'namaBarang': ing['namaBarang'],
-        'jumlahPesan': ingJumlah,
-        'jumlahDiterima': 0,
-        'satuan': ing['satuan'],
-        'status': 'DIPESAN',
-        'tipeOrder': 'BARANG',
-        'menuPesananId': menuRef.id,
-        'namaMenu': namaMenu,
-        'tanggalPesanan': Timestamp.fromDate(tglPesan),
-        'createdAt': Timestamp.now(),
-      });
-    }
-
-    await batch.commit();
-  }
-
   /// ================= IMPORT EXCEL =================
 
   static Future<Map<String, dynamic>> importStokDariExcel(
@@ -477,49 +270,6 @@ class FirestoreService {
       'kategori': kategoriBaru,
       'updatedAt': FieldValue.serverTimestamp(),
     });
-  }
-
-  /// ================= SYNC MENU INGREDIENTS =================
-  /// Menyalin ingredients MENU ke daftar pesanan BARANG
-  static Future<void> syncMenuIngredientsToPesanan({
-    required String menuPesananId,
-  }) async {
-    final menuRef = FirestoreHelper.collection('pesanan').doc(menuPesananId);
-    final menuSnap = await menuRef.get();
-
-    if (!menuSnap.exists) {
-      throw Exception('Pesanan menu tidak ditemukan');
-    }
-
-    final menuData = menuSnap.data() as Map<String, dynamic>;
-    final ingredients =
-        (menuData['ingredients'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-
-    if (ingredients.isEmpty) {
-      throw Exception('Tidak ada ingredients untuk disinkronkan');
-    }
-
-    final batch = FirestoreHelper.batch();
-
-    for (final ing in ingredients) {
-      final ingRef = FirestoreHelper.collection('pesanan').doc();
-
-      batch.set(ingRef, {
-        'barangId': ing['barangId'],
-        'namaBarang': ing['namaBarang'],
-        'jumlahPesan': ing['jumlah'],
-        'jumlahDiterima': ing['jumlahDiterima'] ?? 0,
-        'satuan': ing['satuan'],
-        'status': ing['status'] ?? 'DIPESAN',
-        'tipeOrder': 'BARANG',
-        'menuPesananId': menuPesananId,
-        'namaMenu': menuData['namaMenu'],
-        'tanggalPesanan': menuData['tanggalPesanan'],
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    }
-
-    await batch.commit();
   }
 
   /// ================= BARANG KELUAR =================
