@@ -53,65 +53,115 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           );
         }
 
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-          itemCount: docs.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final doc = docs[index];
-            final data = doc.data();
-            final namaBahan = (data['namaBarang'] ?? '-').toString();
-            final konveksi = (data['konveksi'] ?? '-').toString();
-            final jumlah = (data['jumlah'] ?? 0).toString();
-            final satuanBarang = (data['satuan'] ?? 'pcs').toString();
-            final sudahDiterima =
-                data['status'] == 'selesai' ||
-                data['status'] == 'diterima' ||
-                data['diterimaAt'] is Timestamp;
-            final jumlahDiterima = (data['jumlahDiterima'] ?? 0).toString();
-            final waktu = data['waktu'];
-            final tanggal =
-                waktu is Timestamp
-                    ? MaterialLocalizations.of(
-                      context,
-                    ).formatShortDate(waktu.toDate())
-                    : '-';
-
-            return Card(
-              child: ListTile(
-                title: Text(konveksi),
-                subtitle: Text(
-                  'Bahan: $namaBahan\n'
-                  'Jumlah: $jumlah $satuanBarang • $tanggal\n'
-                  'Diterima: $jumlahDiterima $satuanBarang\n'
-                  'Status: ${sudahDiterima ? 'Selesai' : 'Menunggu penerimaan'}',
-                ),
-                isThreeLine: true,
-                trailing: IconButton(
-                  tooltip:
-                      sudahDiterima
-                          ? 'Sudah diterima'
-                          : 'Konfirmasi penerimaan',
-                  icon: Icon(
-                    sudahDiterima
-                        ? Icons.check_circle
-                        : Icons.move_to_inbox_outlined,
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: 900,
+              child: Table(
+                border: TableBorder.all(color: Colors.grey.shade300),
+                columnWidths: const {
+                  0: FlexColumnWidth(0.7),
+                  1: FlexColumnWidth(2),
+                  2: FlexColumnWidth(2),
+                  3: FlexColumnWidth(1),
+                  4: FlexColumnWidth(1),
+                  5: FlexColumnWidth(2.5),
+                },
+                children: [
+                  TableRow(
+                    decoration: BoxDecoration(color: Colors.blue.shade700),
+                    children:
+                        [
+                          'No',
+                          'Nama Konveksi',
+                          'Nama Barang',
+                          'Jumlah',
+                          'Satuan',
+                          'Keterangan',
+                        ].map(_buildHeaderCell).toList(),
                   ),
-                  onPressed:
-                      sudahDiterima
-                          ? null
-                          : () => _konfirmasiPenerimaan(
-                            penyerahanId: doc.id,
-                            namaBarang: namaBahan,
-                            konveksi: konveksi,
-                            jumlah: jumlah,
-                            satuanBarang: satuanBarang,
-                            jumlahDiterima: jumlahDiterima,
+                  ...docs.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final doc = entry.value;
+                    final data = doc.data();
+                    final namaBarang = (data['namaBarang'] ?? '-').toString();
+                    final konveksi = (data['konveksi'] ?? '-').toString();
+                    final jumlah = (data['jumlah'] ?? 0).toString();
+                    final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                    final sudahDiterima =
+                        data['status'] == 'selesai' ||
+                        data['status'] == 'diterima' ||
+                        data['diterimaAt'] is Timestamp;
+                    final jumlahDiterima =
+                        (data['jumlahDiterima'] ?? 0).toString();
+                    final keterangan = (data['keterangan'] ?? '').toString();
+
+                    return TableRow(
+                      decoration: BoxDecoration(
+                        color:
+                            index.isEven ? Colors.grey.shade50 : Colors.white,
+                      ),
+                      children: [
+                        _buildDataCell(
+                          '${index + 1}',
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(konveksi),
+                        _buildDataCell(namaBarang),
+                        _buildDataCell(jumlah, textAlign: TextAlign.center),
+                        _buildDataCell(
+                          satuanBarang,
+                          textAlign: TextAlign.center,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
                           ),
-                ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  keterangan.isEmpty ? '-' : keterangan,
+                                  style: const TextStyle(fontSize: 12),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip:
+                                    sudahDiterima
+                                        ? 'Selesai: $jumlahDiterima $satuanBarang diterima'
+                                        : 'Terima barang',
+                                icon: Icon(
+                                  sudahDiterima
+                                      ? Icons.check_circle
+                                      : Icons.move_to_inbox_outlined,
+                                ),
+                                onPressed:
+                                    sudahDiterima
+                                        ? null
+                                        : () => _konfirmasiPenerimaan(
+                                          penyerahanId: doc.id,
+                                          namaBarang: namaBarang,
+                                          konveksi: konveksi,
+                                          jumlah: jumlah,
+                                          satuanBarang: satuanBarang,
+                                          jumlahDiterima: jumlahDiterima,
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ],
               ),
-            );
-          },
+            ),
+          ),
         );
       },
     );
@@ -251,10 +301,13 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
     final jumlahController = TextEditingController(
       text: (int.tryParse(jumlah) ?? 0).toString(),
     );
+    final keteranganController = TextEditingController();
     var tandaiSelesai = true;
 
     try {
-      final penerimaan = await showDialog<({int jumlah, bool selesai})>(
+      final penerimaan = await showDialog<
+        ({int jumlah, bool selesai, String keterangan})
+      >(
         context: context,
         builder:
             (dialogContext) => StatefulBuilder(
@@ -280,6 +333,16 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                             labelText: 'Jumlah yang diterima ($satuanBarang)',
                             helperText:
                                 'Boleh berbeda dari jumlah yang diserahkan.',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: keteranganController,
+                          textCapitalization: TextCapitalization.sentences,
+                          maxLines: 2,
+                          decoration: const InputDecoration(
+                            labelText: 'Keterangan',
+                            hintText: 'Catatan penerimaan (opsional)',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -320,6 +383,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           Navigator.pop(dialogContext, (
                             jumlah: jumlahDiterimaSekarang,
                             selesai: tandaiSelesai,
+                            keterangan: keteranganController.text.trim(),
                           ));
                         },
                         child: const Text('Terima'),
@@ -334,6 +398,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
         penyerahanId: penyerahanId,
         jumlahDiterima: penerimaan.jumlah,
         selesai: penerimaan.selesai,
+        keterangan: penerimaan.keterangan,
         waktu: DateTime.now(),
       );
       if (!mounted) return;
@@ -353,6 +418,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       ).showSnackBar(SnackBar(content: Text('Gagal menerima barang: $error')));
     } finally {
       jumlahController.dispose();
+      keteranganController.dispose();
     }
   }
 }

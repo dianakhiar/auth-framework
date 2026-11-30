@@ -124,6 +124,7 @@ class FirestoreService {
     required String penyerahanId,
     required int jumlahDiterima,
     required bool selesai,
+    required String keterangan,
     required DateTime waktu,
   }) async {
     if (jumlahDiterima <= 0) {
@@ -220,7 +221,7 @@ class FirestoreService {
         'jumlah': jumlahDiterima,
         'satuan': satuan,
         'kategori': kategori,
-        'keterangan': 'Hasil konveksi',
+        'keterangan': keterangan.trim(),
         'penyerahanId': penyerahanId,
         'bahanDiserahkan': namaBarang,
         'jumlahBahanDiserahkan': jumlah,
@@ -261,6 +262,7 @@ class FirestoreService {
           (currentHandover['jumlahDiterima'] as num? ?? 0) + jumlahDiterima;
       tx.update(penyerahanRef, {
         'status': selesai ? 'selesai' : 'menunggu',
+        'keterangan': keterangan.trim(),
         if (selesai) 'diterimaAt': Timestamp.fromDate(waktu),
         'lastDiterimaAt': Timestamp.fromDate(waktu),
         'jumlahDiterima': totalDiterima,
