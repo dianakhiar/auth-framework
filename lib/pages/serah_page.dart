@@ -15,6 +15,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
   final TextEditingController jumlahCtrl = TextEditingController();
   final TextEditingController konveksiCtrl = TextEditingController();
   final TextEditingController ukuranCtrl = TextEditingController();
+  final TextEditingController keteranganCtrl = TextEditingController();
   String satuan = 'pcs';
 
   final List<String> daftarSatuan = ['pcs', 'kodi'];
@@ -25,6 +26,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     jumlahCtrl.dispose();
     konveksiCtrl.dispose();
     ukuranCtrl.dispose();
+    keteranganCtrl.dispose();
     super.dispose();
   }
 
@@ -195,6 +197,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     jumlahCtrl.clear();
     konveksiCtrl.clear();
     ukuranCtrl.clear();
+    keteranganCtrl.clear();
     satuan = daftarSatuan.contains(satuanBarang) ? satuanBarang : 'pcs';
 
     await showDialog<void>(
@@ -243,6 +246,16 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                         decoration: const InputDecoration(
                           labelText: 'Ukuran',
                           hintText: 'Contoh: S, M, L, XL',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: keteranganCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Keterangan',
+                          hintText: 'Warna barang tulis disini (opsional)',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -313,12 +326,14 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             satuan: satuan,
                             konveksi: konveksi,
                             ukuran: ukuranCtrl.text.trim(),
+                            keterangan: keteranganCtrl.text.trim(),
                             waktu: Timestamp.now(),
                           );
 
                           if (!mounted || !dialogContext.mounted) return;
                           namaBarangCtrl.clear();
                           jumlahCtrl.clear();
+                          keteranganCtrl.clear();
                           Navigator.pop(dialogContext);
                           ScaffoldMessenger.of(this.context).showSnackBar(
                             const SnackBar(

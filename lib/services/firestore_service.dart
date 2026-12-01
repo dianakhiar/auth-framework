@@ -249,25 +249,40 @@ class FirestoreService {
         await barangCollection
             .where('nama_barang', isEqualTo: namaBarang)
             .get();
+    final legacyCamelName =
+        await barangCollection.where('namaBarang', isEqualTo: namaBarang).get();
+    final legacySpacedName =
+        await barangCollection
+            .where('nama barang', isEqualTo: namaBarang)
+            .get();
     final namedItems =
-        {for (final doc in currentName.docs) doc.id: doc}.values.toList();
+        {
+          for (final doc in currentName.docs) doc.id: doc,
+          for (final doc in legacyCamelName.docs) doc.id: doc,
+          for (final doc in legacySpacedName.docs) doc.id: doc,
+        }.values.toList();
     final normalizedWarna = warna.trim().toLowerCase();
     final normalizedUkuran = ukuran.toLowerCase();
     final matchingVariants =
         namedItems.where((doc) {
           final data = doc.data();
-          return (data['warna'] ?? '').toString().trim().toLowerCase() ==
+          final storedName =
+              (data['nama_barang'] ??
+                      data['namaBarang'] ??
+                      data['nama barang'] ??
+                      '')
+                  .toString()
+                  .trim()
+                  .toLowerCase();
+          return storedName == namaBarang.toLowerCase() &&
+              (data['warna'] ?? '').toString().trim().toLowerCase() ==
                   normalizedWarna &&
               (data['ukuran'] ?? '').toString().trim().toLowerCase() ==
                   normalizedUkuran;
         }).toList();
-    if (matchingVariants.length > 1) {
-      throw Exception(
-        'Ditemukan beberapa stok dengan nama, warna, dan ukuran yang sama.',
-      );
-    }
+    matchingVariants.sort((a, b) => a.id.compareTo(b.id));
     final existingBarang =
-        matchingVariants.isEmpty ? null : matchingVariants.single.data();
+        matchingVariants.isEmpty ? null : matchingVariants.first.data();
     final barangRef =
         matchingVariants.isEmpty
             ? barangCollection.doc(
@@ -279,7 +294,7 @@ class FirestoreService {
                   )
                   .toString(),
             )
-            : matchingVariants.single.reference;
+            : matchingVariants.first.reference;
     final targetBarangRef = barangRef;
 
     await FirebaseFirestore.instance.runTransaction((tx) async {
@@ -293,10 +308,17 @@ class FirestoreService {
         throw Exception('Penyerahan ini sudah dicatat sebagai diterima');
       }
 
-      final barangSnap = await tx.get(targetBarangRef);
+      final variantSnapshots = <DocumentSnapshot<Map<String, dynamic>>>[];
+      for (final variant in matchingVariants) {
+        variantSnapshots.add(await tx.get(variant.reference));
+      }
+      final barangSnap =
+          matchingVariants.isEmpty
+              ? await tx.get(targetBarangRef)
+              : variantSnapshots.first;
       final barangMasukRef = FirestoreHelper.collection('barang_masuk').doc();
       final kategori =
-          existingBarang?['kategori'] ??
+          (barangSnap.data()?['kategori'] ?? existingBarang?['kategori']) ??
           sourceBarang?['kategori'] ??
           'Belum dikategorikan';
       final dataMasuk = <String, dynamic>{
@@ -333,19 +355,41 @@ class FirestoreService {
         });
       } else {
         final existing = barangSnap.data()!;
+        final satuanStok = (existing['satuan'] as String?) ?? 'pcs';
+        num stokGabungan = 0;
+        for (final variantSnapshot in variantSnapshots) {
+          if (!variantSnapshot.exists) continue;
+          final variantData = variantSnapshot.data()!;
+          final stokVarian = variantData['stok'];
+          if (stokVarian is! num) {
+            throw Exception(
+              'Stok pada barang ${variantSnapshot.id} tidak valid.',
+            );
+          }
+          stokGabungan += FirestoreHelper.convertQuantity(
+            stokVarian,
+            fromUnit: (variantData['satuan'] as String?) ?? 'pcs',
+            toUnit: satuanStok,
+          );
+        }
         final jumlahDalamSatuanBarang = FirestoreHelper.convertQuantity(
           jumlahDiterima,
           fromUnit: satuan,
-          toUnit: existing['satuan'] as String? ?? 'pcs',
+          toUnit: satuanStok,
         );
         tx.update(targetBarangRef, {
-          'stok': FieldValue.increment(jumlahDalamSatuanBarang),
+          'stok': stokGabungan + jumlahDalamSatuanBarang,
           'nama_barang': namaBarang,
           'warna': warna.trim(),
           'ukuran': ukuran,
+          'namaBarang': FieldValue.delete(),
+          'nama barang': FieldValue.delete(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
         dataMasuk['kategori'] = existing['kategori'] ?? kategori;
+        for (final duplicate in variantSnapshots.skip(1)) {
+          if (duplicate.exists) tx.delete(duplicate.reference);
+        }
       }
 
       tx.set(barangMasukRef, dataMasuk);
@@ -563,6 +607,7 @@ class FirestoreService {
     required String satuan,
     required String konveksi,
     required String ukuran,
+    String keterangan = '',
     required Timestamp waktu,
   }) async {
     if (jumlah <= 0) {
@@ -596,6 +641,7 @@ class FirestoreService {
         'satuan': satuan,
         'konveksi': konveksi.trim(),
         'ukuran': ukuran.trim(),
+        'keterangan': keterangan.trim(),
         'user': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
         'status': 'menunggu',
         'waktu': waktu,
