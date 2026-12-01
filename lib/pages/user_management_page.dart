@@ -32,6 +32,58 @@ class _UserManagementPageState extends State<UserManagementPage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _approveUser(
+    QueryDocumentSnapshot<Map<String, dynamic>> user,
+  ) async {
+    try {
+      await user.reference.update({
+        'status': 'approved',
+        'active': true,
+        'approvedAt': FieldValue.serverTimestamp(),
+        'approvedBy': AuthService.currentUser?.uid,
+      });
+      _showMessage('Pendaftaran pengguna disetujui');
+    } catch (error) {
+      _showMessage('Gagal menyetujui pendaftaran: $error');
+    }
+  }
+
+  Future<void> _rejectUser(
+    QueryDocumentSnapshot<Map<String, dynamic>> user,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tolak pendaftaran?'),
+        content: Text(
+          'Pendaftaran ${user.data()['email'] ?? user.id} akan ditolak dan tidak dapat mengakses aplikasi.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Tolak'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await user.reference.update({
+        'status': 'rejected',
+        'active': false,
+        'rejectedAt': FieldValue.serverTimestamp(),
+        'rejectedBy': AuthService.currentUser?.uid,
+      });
+      _showMessage('Pendaftaran pengguna ditolak');
+    } catch (error) {
+      _showMessage('Gagal menolak pendaftaran: $error');
+    }
+  }
+
   Future<void> _editUser(
     QueryDocumentSnapshot<Map<String, dynamic>> user,
   ) async {
@@ -213,8 +265,22 @@ class _UserManagementPageState extends State<UserManagementPage> {
             children:
                 snapshot.data!.docs.map((user) {
                   final data = user.data();
+                  final status = data['status'] as String? ?? 'approved';
+                  final isPending = status == 'pending';
+                  final isRejected = status == 'rejected';
                   return ListTile(
-                    leading: const Icon(Icons.account_circle_outlined),
+                    leading: Icon(
+                      isPending
+                          ? Icons.hourglass_top
+                          : isRejected
+                              ? Icons.block
+                              : Icons.account_circle_outlined,
+                      color: isPending
+                          ? Colors.orange
+                          : isRejected
+                              ? Colors.red
+                              : null,
+                    ),
                     title: Text(
                       data['name'] as String? ??
                           data['email'] as String? ??
@@ -222,28 +288,40 @@ class _UserManagementPageState extends State<UserManagementPage> {
                     ),
                     subtitle: Text(
                       '${data['email'] ?? ''} • ${data['role'] ?? 'user'}'
-                      '${data['active'] == false ? ' • nonaktif' : ''}',
+                      ' • ${isPending ? 'menunggu persetujuan' : isRejected ? 'ditolak' : data['active'] == false ? 'nonaktif' : 'disetujui'}',
                     ),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) {
+                        if (action == 'approve') _approveUser(user);
+                        if (action == 'reject') _rejectUser(user);
                         if (action == 'edit') _editUser(user);
                         if (action == 'delete') _deleteUser(user);
                       },
-                      itemBuilder:
-                          (context) => [
-                            const PopupMenuItem(
-                              value: 'edit',
-                              child: Text('Edit'),
+                      itemBuilder: (context) => [
+                        if (isPending) ...[
+                          const PopupMenuItem(
+                            value: 'approve',
+                            child: Text('Setujui pendaftaran'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'reject',
+                            child: Text('Tolak pendaftaran'),
+                          ),
+                        ] else ...[
+                          const PopupMenuItem(
+                            value: 'edit',
+                            child: Text('Edit pengguna'),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text(
+                              data['active'] == false
+                                  ? 'Aktifkan'
+                                  : 'Hapus profil',
                             ),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(
-                                data['active'] == false
-                                    ? 'Aktifkan'
-                                    : 'Hapus profil',
-                              ),
-                            ),
-                          ],
+                          ),
+                        ],
+                      ],
                     ),
                   );
                 }).toList(),
