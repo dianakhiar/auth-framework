@@ -153,7 +153,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
       floatingActionButton: FloatingActionButton(
         tooltip: 'Tambah penyerahan ke konveksi',
         onPressed: () => _dialogKeluar(),
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add, color: Colors.green),
       ),
     );
   }
