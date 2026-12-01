@@ -17,6 +17,8 @@ Future<void> exportExcel(List<Map<String, dynamic>> data) async {
       TextCellValue('Konveksi / Penerima'),
       TextCellValue('Jumlah'),
       TextCellValue('Satuan'),
+      TextCellValue('Warna'),
+      TextCellValue('Ukuran'),
       TextCellValue('User'),
     ]);
 
@@ -30,6 +32,8 @@ Future<void> exportExcel(List<Map<String, dynamic>> data) async {
         TextCellValue(item['konveksi'] ?? '-'),
         IntCellValue(item['jumlah'] ?? item['keluar'] ?? item['masuk'] ?? 0),
         TextCellValue(item['satuan'] ?? '-'),
+        TextCellValue(item['warna'] ?? '-'),
+        TextCellValue(item['ukuran'] ?? '-'),
         TextCellValue(item['user'] ?? '-'),
       ]);
     }
