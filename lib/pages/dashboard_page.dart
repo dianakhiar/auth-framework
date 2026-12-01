@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'barang_page.dart';
-import 'masuk_page.dart';
-import 'konveksi_page.dart';
+import 'terima_page.dart';
+import 'serah_page.dart';
 import 'laporan_page.dart';
 import 'user_management_page.dart';
 import 'pengaturan_kategori_page.dart';
