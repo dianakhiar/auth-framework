@@ -139,6 +139,9 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                                   ukuran: ukuran,
                                   satuanBarang: satuanBarang,
                                   keterangan: keterangan,
+                                  waktuLama: data['waktu'] is Timestamp
+                                      ? (data['waktu'] as Timestamp).toDate()
+                                      : DateTime.now(),
                                 ),
                               ),
                             ),
@@ -214,6 +217,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     String ukuran = '',
     String satuanBarang = 'pcs',
     String keterangan = '',
+    DateTime? waktuLama,
   }) async {
     namaBarangCtrl.text = namaBarang == '-' ? '' : namaBarang;
     jumlahCtrl.text = jumlah;
@@ -342,6 +346,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
 
                         try {
                           if (sedangEdit) {
+                            final waktuRevisi = DateTime.now();
                             await FirestoreService.updatePenyerahanKonveksi(
                               penyerahanId: penyerahanId!,
                               namaBarang: namaBarangDiserahkan,
@@ -351,6 +356,31 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                               ukuran: ukuranCtrl.text.trim(),
                               keterangan: keteranganCtrl.text.trim(),
                             );
+                            try {
+                              await cetakKuitansiRevisiKonveksi(
+                                nomor: 'SJ-$penyerahanId',
+                                konveksiLama: konveksi,
+                                namaBarangLama: namaBarang,
+                                jumlahLama: int.tryParse(jumlah) ?? 0,
+                                satuanLama: satuanBarang,
+                                ukuranLama: ukuran,
+                                keteranganLama: keterangan,
+                                waktuLama: waktuLama ?? waktuRevisi,
+                                konveksiBaru: konveksiCtrl.text.trim(),
+                                namaBarangBaru: namaBarangDiserahkan,
+                                jumlahBaru: jumlah,
+                                satuanBaru: satuan,
+                                ukuranBaru: ukuranCtrl.text.trim(),
+                                keteranganBaru: keteranganCtrl.text.trim(),
+                                waktuRevisi: waktuRevisi,
+                              );
+                            } catch (printError) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(this.context).showSnackBar(
+                                  SnackBar(content: Text('Data berhasil direvisi, tetapi PDF revisi gagal dibuka: $printError')),
+                                );
+                              }
+                            }
                           } else {
                             final waktuPenyerahan = DateTime.now();
                             await FirestoreService.barangKeluar(
