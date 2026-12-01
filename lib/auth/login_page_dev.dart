@@ -69,7 +69,7 @@ class _DevLoginPageState extends State<DevLoginPage> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(18),
                       child: Image.asset(
-                        'assets/logo-la.png',
+                        'assets/images/logo-la.png',
                         width: 90,
                         height: 90,
                         fit: BoxFit.cover,
