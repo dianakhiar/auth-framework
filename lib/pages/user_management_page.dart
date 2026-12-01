@@ -298,7 +298,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                         if (action == 'delete') _deleteUser(user);
                       },
                       itemBuilder: (context) => [
-                        if (isPending) ...[
+                        if (isPending || isRejected) ...[
                           const PopupMenuItem(
                             value: 'approve',
                             child: Text('Setujui pendaftaran'),
