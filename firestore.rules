@@ -21,10 +21,21 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == userId || canManage());
       allow create: if signedIn()
         && request.auth.uid == userId
-        && request.resource.data.role ==
-          (getAfter(/databases/$(database)/documents/app_config/instance).data.adminUid == userId
-            ? 'admin'
-            : 'user');
+        && (
+          (
+            getAfter(/databases/$(database)/documents/app_config/instance).data.adminUid == userId
+            && request.resource.data.role == 'admin'
+            && request.resource.data.status == 'approved'
+            && request.resource.data.active == true
+          )
+          ||
+          (
+            get(/databases/$(database)/documents/app_config/instance).data.adminUid != userId
+            && request.resource.data.role == 'user'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.active == false
+          )
+        );
       allow update, delete: if canManage();
     }
 
