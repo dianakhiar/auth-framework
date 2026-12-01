@@ -321,8 +321,10 @@ class _LaporanPageState extends State<LaporanPage> {
                                   2: FlexColumnWidth(1.4),
                                   3: FlexColumnWidth(1.2),
                                   4: FlexColumnWidth(1.2),
-                                  5: FlexColumnWidth(1.5),
-                                  6: FlexColumnWidth(2),
+                                  5: FlexColumnWidth(1.2),
+                                  6: FlexColumnWidth(1.3),
+                                  7: FlexColumnWidth(1.3),
+                                  8: FlexColumnWidth(1.5),
                                 },
                                 children: [
                                   TableRow(
