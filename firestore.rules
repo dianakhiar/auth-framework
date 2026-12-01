@@ -9,12 +9,18 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
+    function hasAppAccess() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', 'approved') == 'approved'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) == true;
+    }
+
     function canManage() {
-      return signedIn() && role() in ['admin', 'owner'];
+      return hasAppAccess() && role() in ['admin', 'owner'];
     }
 
     function canWriteInventory() {
-      return signedIn() && role() in ['admin', 'owner', 'staff'];
+      return hasAppAccess() && role() in ['admin', 'owner', 'staff'];
     }
 
     match /users/{userId} {
@@ -40,7 +46,7 @@ service cloud.firestore {
     }
 
     match /app_config/{configId} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow create: if signedIn()
         && configId == 'instance'
         && !exists(/databases/$(database)/documents/app_config/instance)
@@ -50,7 +56,7 @@ service cloud.firestore {
     }
 
     match /barang/{document=**} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow create, delete: if canWriteInventory();
       allow update: if canWriteInventory()
         && (role() in ['admin', 'staff']
@@ -58,27 +64,27 @@ service cloud.firestore {
             .hasAny(['stok', 'keterangan']));
     }
     match /pesanan/{document=**} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow create, update, delete: if canWriteInventory();
     }
     match /barang_masuk/{document=**} {
       allow read, write: if canWriteInventory();
     }
     match /barang_keluar/{document=**} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow create: if signedIn() && role() in ['admin', 'owner', 'staff', 'kordinator'];
       allow update, delete: if canWriteInventory();
     }
     match /menu_kombinasi/{document=**} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow write: if canWriteInventory();
     }
     match /kategori_menu_kombinasi/{document=**} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow write: if canWriteInventory();
     }
     match /kategori_barang/{document=**} {
-      allow read: if signedIn();
+      allow read: if hasAppAccess();
       allow write: if canManage();
     }
     match /{document=**} {
