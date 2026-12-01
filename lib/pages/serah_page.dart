@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../services/firestore_service.dart';
+import '../utils/dokumen_konveksi_pdf.dart';
 
 class BarangKeluarPage extends StatefulWidget {
   const BarangKeluarPage({super.key});
@@ -351,6 +352,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                               keterangan: keteranganCtrl.text.trim(),
                             );
                           } else {
+                            final waktuPenyerahan = DateTime.now();
                             await FirestoreService.barangKeluar(
                               namaBarang: namaBarangDiserahkan,
                               jumlah: jumlah,
@@ -358,8 +360,26 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                               konveksi: konveksi,
                               ukuran: ukuranCtrl.text.trim(),
                               keterangan: keteranganCtrl.text.trim(),
-                              waktu: Timestamp.now(),
+                              waktu: Timestamp.fromDate(waktuPenyerahan),
                             );
+                            try {
+                              await cetakSuratJalanKonveksi(
+                                nomor: 'SJ-${waktuPenyerahan.millisecondsSinceEpoch}',
+                                konveksi: konveksi,
+                                namaBarang: namaBarangDiserahkan,
+                                jumlah: jumlah,
+                                satuan: satuan,
+                                ukuran: ukuranCtrl.text.trim(),
+                                keterangan: keteranganCtrl.text.trim(),
+                                waktu: waktuPenyerahan,
+                              );
+                            } catch (printError) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(this.context).showSnackBar(
+                                  SnackBar(content: Text('Data tersimpan, tetapi PDF surat jalan gagal dibuka: $printError')),
+                                );
+                              }
+                            }
                           }
 
                           if (!mounted || !dialogContext.mounted) return;
