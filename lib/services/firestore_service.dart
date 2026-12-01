@@ -623,6 +623,18 @@ class FirestoreService {
         throw Exception('Data tidak dapat diedit karena hasil konveksi sudah mulai diterima.');
       }
       tx.update(ref, {
+        'riwayatRevisi': FieldValue.arrayUnion([
+          {
+            'nama_barang': data['nama_barang'] ?? data['namaBarang'] ?? '',
+            'jumlah': data['jumlah'] ?? 0,
+            'satuan': data['satuan'] ?? 'pcs',
+            'konveksi': data['konveksi'] ?? '',
+            'ukuran': data['ukuran'] ?? '',
+            'keterangan': data['keterangan'] ?? '',
+            'waktuAsli': data['waktu'] ?? Timestamp.now(),
+            'direvisiPada': Timestamp.now(),
+          },
+        ]),
         'nama_barang': namaBarang.trim(),
         'jumlah': jumlah,
         'satuan': satuan,
