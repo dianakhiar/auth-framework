@@ -92,7 +92,7 @@ class _DashboardPageState extends State<DashboardPage> {
           _menu(context, "Stok Barang", BarangPage()),
 
           if (canAccess(role!, ['admin', 'staff']))
-            _menu(context, "Barang Masuk", BarangMasukPage()),
+            _menu(context, "Terima Barang", BarangMasukPage()),
 
           if (canAccess(role!, ['admin', 'staff']))
             _menu(context, "Serahkan Barang ke Konveksi", BarangKeluarPage()),
