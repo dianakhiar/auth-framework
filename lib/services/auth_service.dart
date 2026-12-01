@@ -83,6 +83,13 @@ class AuthService {
             'createdAt': FieldValue.serverTimestamp(),
           });
         }
+        final status = profile.data()?['status'] as String? ?? 'approved';
+        if (status == 'pending') {
+          throw Exception('Pendaftaran Anda masih menunggu persetujuan admin.');
+        }
+        if (status == 'rejected') {
+          throw Exception('Pendaftaran Anda ditolak oleh admin. Hubungi admin untuk informasi lebih lanjut.');
+        }
         if (profile.data()?['active'] == false) {
           throw Exception('Akun ini sudah dinonaktifkan');
         }
@@ -99,7 +106,8 @@ class AuthService {
         'email': user.email,
         'name': (name?.isNotEmpty ?? false) ? name : user.displayName ?? '',
         'role': assignedRole,
-        'active': true,
+        'status': isFirstAccount ? 'approved' : 'pending',
+        'active': isFirstAccount,
         'createdAt': FieldValue.serverTimestamp(),
       });
       if (isFirstAccount) {
