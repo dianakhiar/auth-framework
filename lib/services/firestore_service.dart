@@ -159,6 +159,7 @@ class FirestoreService {
     required String penyerahanId,
     required int jumlahDiterima,
     required bool selesai,
+    required String warna,
     required String keterangan,
     required DateTime waktu,
   }) async {
@@ -168,6 +169,9 @@ class FirestoreService {
         'jumlahDiterima',
         'Harus lebih dari 0',
       );
+    }
+    if (warna.trim().isEmpty) {
+      throw ArgumentError.value(warna, 'warna', 'Tidak boleh kosong');
     }
 
     final user = FirebaseAuth.instance.currentUser!;
@@ -182,16 +186,16 @@ class FirestoreService {
     final namaBarang = (handover['namaBarang'] ?? '').toString().trim();
     final jumlah = handover['jumlah'];
     final satuan = (handover['satuan'] ?? 'pcs').toString();
+    final ukuran = (handover['ukuran'] ?? '').toString().trim();
     if (namaBarang.isEmpty || jumlah is! num || jumlah <= 0) {
       throw Exception('Data nama barang atau jumlah penyerahan tidak valid');
     }
 
+    Map<String, dynamic>? sourceBarang;
     final sourceBarangId = handover['barangId'] as String?;
-    DocumentReference<Map<String, dynamic>>? barangRef;
-    Map<String, dynamic>? existingBarang;
     if (sourceBarangId != null) {
-      final sourceRef = FirestoreHelper.doc('barang', sourceBarangId);
-      final sourceSnapshot = await sourceRef.get();
+      final sourceSnapshot =
+          await FirestoreHelper.doc('barang', sourceBarangId).get();
       final sourceData = sourceSnapshot.data();
       final sourceName =
           (sourceData?['nama_barang'] ?? sourceData?['namaBarang'] ?? '')
@@ -199,41 +203,50 @@ class FirestoreService {
               .trim();
       if (sourceSnapshot.exists &&
           sourceName.toLowerCase() == namaBarang.toLowerCase()) {
-        barangRef = sourceRef;
-        existingBarang = sourceData;
+        sourceBarang = sourceData;
       }
     }
 
-    if (barangRef == null) {
-      final currentName =
-          await barangCollection
-              .where('nama_barang', isEqualTo: namaBarang)
-              .get();
-      final legacyName =
-          await barangCollection
-              .where('namaBarang', isEqualTo: namaBarang)
-              .get();
-      final matches =
-          {
-            for (final doc in currentName.docs) doc.id: doc,
-            for (final doc in legacyName.docs) doc.id: doc,
-          }.values.toList();
-      if (matches.length > 1) {
-        throw Exception(
-          'Ditemukan beberapa data barang bernama "$namaBarang". '
-          'Rapikan data barang sebelum menerima penyerahan.',
-        );
-      }
-
-      if (matches.isNotEmpty) {
-        barangRef = matches.single.reference;
-        existingBarang = matches.single.data();
-      } else {
-        final barangId =
-            sha256.convert(utf8.encode(namaBarang.toLowerCase())).toString();
-        barangRef = barangCollection.doc(barangId);
-      }
+    final currentName =
+        await barangCollection
+            .where('nama_barang', isEqualTo: namaBarang)
+            .get();
+    final legacyName =
+        await barangCollection.where('namaBarang', isEqualTo: namaBarang).get();
+    final namedItems =
+        {
+          for (final doc in currentName.docs) doc.id: doc,
+          for (final doc in legacyName.docs) doc.id: doc,
+        }.values.toList();
+    final normalizedWarna = warna.trim().toLowerCase();
+    final normalizedUkuran = ukuran.toLowerCase();
+    final matchingVariants =
+        namedItems.where((doc) {
+          final data = doc.data();
+          return (data['warna'] ?? '').toString().trim().toLowerCase() ==
+                  normalizedWarna &&
+              (data['ukuran'] ?? '').toString().trim().toLowerCase() ==
+                  normalizedUkuran;
+        }).toList();
+    if (matchingVariants.length > 1) {
+      throw Exception(
+        'Ditemukan beberapa stok dengan nama, warna, dan ukuran yang sama.',
+      );
     }
+    final existingBarang =
+        matchingVariants.isEmpty ? null : matchingVariants.single.data();
+    final barangRef =
+        matchingVariants.isEmpty
+            ? barangCollection.doc(
+              sha256
+                  .convert(
+                    utf8.encode(
+                      '${namaBarang.toLowerCase()}|$normalizedWarna|$normalizedUkuran',
+                    ),
+                  )
+                  .toString(),
+            )
+            : matchingVariants.single.reference;
     final targetBarangRef = barangRef;
 
     await FirebaseFirestore.instance.runTransaction((tx) async {
@@ -249,12 +262,17 @@ class FirestoreService {
 
       final barangSnap = await tx.get(targetBarangRef);
       final barangMasukRef = FirestoreHelper.collection('barang_masuk').doc();
-      final kategori = existingBarang?['kategori'] ?? 'Belum dikategorikan';
+      final kategori =
+          existingBarang?['kategori'] ??
+          sourceBarang?['kategori'] ??
+          'Belum dikategorikan';
       final dataMasuk = <String, dynamic>{
         'barangId': targetBarangRef.id,
         'namaBarang': namaBarang,
         'jumlah': jumlahDiterima,
         'satuan': satuan,
+        'warna': warna.trim(),
+        'ukuran': ukuran,
         'kategori': kategori,
         'keterangan': keterangan.trim(),
         'penyerahanId': penyerahanId,
@@ -275,6 +293,8 @@ class FirestoreService {
           'nama_barang': namaBarang,
           'stok': jumlahDiterima,
           'satuan': satuan,
+          'warna': warna.trim(),
+          'ukuran': ukuran,
           'kategori': kategori,
           'createdAt': FieldValue.serverTimestamp(),
         });
@@ -287,6 +307,8 @@ class FirestoreService {
         );
         tx.update(targetBarangRef, {
           'stok': FieldValue.increment(jumlahDalamSatuanBarang),
+          'warna': warna.trim(),
+          'ukuran': ukuran,
           'updatedAt': FieldValue.serverTimestamp(),
         });
         dataMasuk['kategori'] = existing['kategori'] ?? kategori;
@@ -500,6 +522,7 @@ class FirestoreService {
     required int jumlah,
     required String satuan,
     required String konveksi,
+    required String ukuran,
     required Timestamp waktu,
   }) async {
     if (jumlah <= 0) {
@@ -510,6 +533,9 @@ class FirestoreService {
     }
     if (namaBarang.trim().isEmpty) {
       throw ArgumentError.value(namaBarang, 'namaBarang', 'Tidak boleh kosong');
+    }
+    if (ukuran.trim().isEmpty) {
+      throw ArgumentError.value(ukuran, 'ukuran', 'Tidak boleh kosong');
     }
 
     final keluarRef = FirestoreHelper.collection('barang_keluar').doc();
@@ -529,6 +555,7 @@ class FirestoreService {
         'jumlah': jumlah,
         'satuan': satuan,
         'konveksi': konveksi.trim(),
+        'ukuran': ukuran.trim(),
         'user': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
         'status': 'menunggu',
         'waktu': waktu,

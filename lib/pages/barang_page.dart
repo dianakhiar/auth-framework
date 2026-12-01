@@ -266,107 +266,128 @@ class _BarangPageState extends State<BarangPage> {
             scrollDirection: Axis.vertical,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Table(
-                border: TableBorder.all(color: Colors.grey.shade300, width: 1),
-                columnWidths: const {
-                  0: FlexColumnWidth(0.8),
-                  1: FlexColumnWidth(2),
-                  2: FlexColumnWidth(1.7),
-                  3: FlexColumnWidth(1.2),
-                  4: FlexColumnWidth(1.2),
-                  5: FlexColumnWidth(2),
-                  6: FlexColumnWidth(1.3),
-                },
-                children: [
-                  // HEADER
-                  TableRow(
-                    decoration: BoxDecoration(color: Colors.blue.shade700),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: 1200,
+                  child: Table(
+                    border: TableBorder.all(
+                      color: Colors.grey.shade300,
+                      width: 1,
+                    ),
+                    columnWidths: const {
+                      0: FlexColumnWidth(0.8),
+                      1: FlexColumnWidth(2),
+                      2: FlexColumnWidth(1.7),
+                      3: FlexColumnWidth(1.2),
+                      4: FlexColumnWidth(1.2),
+                      5: FlexColumnWidth(1.2),
+                      6: FlexColumnWidth(1.2),
+                      7: FlexColumnWidth(2),
+                      8: FlexColumnWidth(1.3),
+                    },
                     children: [
-                      _buildHeaderCell('No'),
-                      _buildHeaderCell('Nama Barang'),
-                      _buildHeaderCell('Kategori'),
-                      _buildHeaderCell('Jumlah'),
-                      _buildHeaderCell('Satuan'),
-                      _buildHeaderCell('Keterangan'),
-                      _buildHeaderCell('Aksi'),
+                      // HEADER
+                      TableRow(
+                        decoration: BoxDecoration(color: Colors.blue.shade700),
+                        children: [
+                          _buildHeaderCell('No'),
+                          _buildHeaderCell('Nama Barang'),
+                          _buildHeaderCell('Kategori'),
+                          _buildHeaderCell('Jumlah'),
+                          _buildHeaderCell('Satuan'),
+                          _buildHeaderCell('Warna'),
+                          _buildHeaderCell('Ukuran'),
+                          _buildHeaderCell('Keterangan'),
+                          _buildHeaderCell('Aksi'),
+                        ],
+                      ),
+                      // DATA ROWS
+                      ...snapshot.data!.docs.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final doc = entry.value;
+                        final data = doc.data() as Map<String, dynamic>;
+                        final stok = (data['stok'] as num? ?? 0).toInt();
+                        final satuan = (data['satuan'] ?? 'pcs').toString();
+                        final kategori = (data['kategori'] ?? '-').toString();
+                        final warna = (data['warna'] ?? '-').toString();
+                        final ukuran = (data['ukuran'] ?? '-').toString();
+                        final namaBarang =
+                            (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                                .toString();
+                        final keterangan =
+                            (data['keterangan'] ?? '').toString();
+                        final isAlternate = index % 2 == 0;
+
+                        return TableRow(
+                          decoration: BoxDecoration(
+                            color:
+                                isAlternate
+                                    ? Colors.grey.shade50
+                                    : Colors.white,
+                          ),
+                          children: [
+                            _buildDataCell(
+                              (index + 1).toString(),
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(namaBarang),
+                            GestureDetector(
+                              onTap:
+                                  _canManageStock
+                                      ? () => showEditKategoriDialog(
+                                        context,
+                                        doc.id,
+                                        kategori,
+                                      )
+                                      : null,
+                              child: _buildDataCell(
+                                kategori,
+                                textAlign: TextAlign.center,
+                                isClickable: _canManageStock,
+                              ),
+                            ),
+                            _buildDataCell(
+                              stok.toString(),
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(satuan, textAlign: TextAlign.center),
+                            _buildDataCell(warna, textAlign: TextAlign.center),
+                            _buildDataCell(ukuran, textAlign: TextAlign.center),
+                            GestureDetector(
+                              onTap:
+                                  _canManageStock
+                                      ? () => _editKeterangan(
+                                        context,
+                                        doc.id,
+                                        keterangan,
+                                      )
+                                      : null,
+                              child: _buildDataCell(
+                                keterangan.isEmpty ? '-' : keterangan,
+                                isClickable: _canManageStock,
+                              ),
+                            ),
+                            _canManageStock
+                                ? IconButton(
+                                  tooltip: 'Kurangi stok',
+                                  icon: const Icon(Icons.remove_circle_outline),
+                                  onPressed:
+                                      () => _kurangiStok(
+                                        context,
+                                        doc.id,
+                                        namaBarang,
+                                        satuan,
+                                        stok,
+                                      ),
+                                )
+                                : const SizedBox.shrink(),
+                          ],
+                        );
+                      }),
                     ],
                   ),
-                  // DATA ROWS
-                  ...snapshot.data!.docs.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final doc = entry.value;
-                    final data = doc.data() as Map<String, dynamic>;
-                    final stok = (data['stok'] as num? ?? 0).toInt();
-                    final satuan = (data['satuan'] ?? 'pcs').toString();
-                    final kategori = (data['kategori'] ?? '-').toString();
-                    final namaBarang =
-                        (data['nama_barang'] ?? data['namaBarang'] ?? '-')
-                            .toString();
-                    final keterangan = (data['keterangan'] ?? '').toString();
-                    final isAlternate = index % 2 == 0;
-
-                    return TableRow(
-                      decoration: BoxDecoration(
-                        color: isAlternate ? Colors.grey.shade50 : Colors.white,
-                      ),
-                      children: [
-                        _buildDataCell(
-                          (index + 1).toString(),
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(namaBarang),
-                        GestureDetector(
-                          onTap:
-                              _canManageStock
-                                  ? () => showEditKategoriDialog(
-                                    context,
-                                    doc.id,
-                                    kategori,
-                                  )
-                                  : null,
-                          child: _buildDataCell(
-                            kategori,
-                            textAlign: TextAlign.center,
-                            isClickable: _canManageStock,
-                          ),
-                        ),
-                        _buildDataCell(
-                          stok.toString(),
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(satuan, textAlign: TextAlign.center),
-                        GestureDetector(
-                          onTap:
-                              _canManageStock
-                                  ? () => _editKeterangan(
-                                    context,
-                                    doc.id,
-                                    keterangan,
-                                  )
-                                  : null,
-                          child: _buildDataCell(
-                            keterangan.isEmpty ? '-' : keterangan,
-                            isClickable: _canManageStock,
-                          ),
-                        ),
-                        _canManageStock
-                            ? IconButton(
-                              tooltip: 'Kurangi stok',
-                              icon: const Icon(Icons.remove_circle_outline),
-                              onPressed:
-                                  () => _kurangiStok(
-                                    context,
-                                    doc.id,
-                                    namaBarang,
-                                    satuan,
-                                    stok,
-                                  ),
-                            )
-                            : const SizedBox.shrink(),
-                      ],
-                    );
-                  }),
-                ],
+                ),
               ),
             ),
           );

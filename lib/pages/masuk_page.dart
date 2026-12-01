@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../services/firestore_service.dart';
 
@@ -58,7 +59,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: 900,
+              width: 1100,
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300),
                 columnWidths: const {
@@ -67,7 +68,8 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                   2: FlexColumnWidth(2),
                   3: FlexColumnWidth(1),
                   4: FlexColumnWidth(1),
-                  5: FlexColumnWidth(2.5),
+                  5: FlexColumnWidth(1.5),
+                  6: FlexColumnWidth(2.5),
                 },
                 children: [
                   TableRow(
@@ -79,6 +81,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           'Nama Barang',
                           'Jumlah',
                           'Satuan',
+                          'Tanggal Ambil',
                           'Keterangan',
                         ].map(_buildHeaderCell).toList(),
                   ),
@@ -90,12 +93,21 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                     final konveksi = (data['konveksi'] ?? '-').toString();
                     final jumlah = (data['jumlah'] ?? 0).toString();
                     final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                    final ukuran = (data['ukuran'] ?? '-').toString();
                     final sudahDiterima =
                         data['status'] == 'selesai' ||
                         data['status'] == 'diterima' ||
                         data['diterimaAt'] is Timestamp;
                     final jumlahDiterima =
                         (data['jumlahDiterima'] ?? 0).toString();
+                    final waktuAmbil =
+                        data['lastDiterimaAt'] ?? data['diterimaAt'];
+                    final tanggalAmbil =
+                        waktuAmbil is Timestamp
+                            ? DateFormat(
+                              'dd-MM-yyyy',
+                            ).format(waktuAmbil.toDate())
+                            : '-';
                     final keterangan = (data['keterangan'] ?? '').toString();
 
                     return TableRow(
@@ -113,6 +125,10 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         _buildDataCell(jumlah, textAlign: TextAlign.center),
                         _buildDataCell(
                           satuanBarang,
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(
+                          tanggalAmbil,
                           textAlign: TextAlign.center,
                         ),
                         Padding(
@@ -146,6 +162,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                                         : () => _konfirmasiPenerimaan(
                                           penyerahanId: doc.id,
                                           namaBarang: namaBarang,
+                                          ukuran: ukuran,
                                           konveksi: konveksi,
                                           jumlah: jumlah,
                                           satuanBarang: satuanBarang,
@@ -196,7 +213,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: 900,
+              width: 1100,
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300, width: 1),
                 columnWidths: const {
@@ -205,7 +222,9 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                   2: FlexColumnWidth(2),
                   3: FlexColumnWidth(1),
                   4: FlexColumnWidth(1),
-                  5: FlexColumnWidth(2),
+                  5: FlexColumnWidth(1.2),
+                  6: FlexColumnWidth(1.2),
+                  7: FlexColumnWidth(2),
                 },
                 children: [
                   TableRow(
@@ -216,6 +235,8 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                       _buildHeaderCell('Nama Barang'),
                       _buildHeaderCell('Stok'),
                       _buildHeaderCell('Satuan'),
+                      _buildHeaderCell('Warna'),
+                      _buildHeaderCell('Ukuran'),
                       _buildHeaderCell('Keterangan'),
                     ],
                   ),
@@ -230,6 +251,8 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                             .toString();
                     final stok = (data['stok'] ?? 0).toString();
                     final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                    final warna = (data['warna'] ?? '-').toString();
+                    final ukuran = (data['ukuran'] ?? '-').toString();
                     final keterangan = (data['keterangan'] ?? '-').toString();
 
                     return TableRow(
@@ -249,6 +272,8 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           satuanBarang,
                           textAlign: TextAlign.center,
                         ),
+                        _buildDataCell(warna, textAlign: TextAlign.center),
+                        _buildDataCell(ukuran, textAlign: TextAlign.center),
                         _buildDataCell(keterangan, textAlign: TextAlign.center),
                       ],
                     );
@@ -293,6 +318,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
   Future<void> _konfirmasiPenerimaan({
     required String penyerahanId,
     required String namaBarang,
+    required String ukuran,
     required String konveksi,
     required String jumlah,
     required String satuanBarang,
@@ -301,12 +327,13 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
     final jumlahController = TextEditingController(
       text: (int.tryParse(jumlah) ?? 0).toString(),
     );
+    final warnaController = TextEditingController();
     final keteranganController = TextEditingController();
     var tandaiSelesai = true;
 
     try {
       final penerimaan = await showDialog<
-        ({int jumlah, bool selesai, String keterangan})
+        ({int jumlah, bool selesai, String warna, String keterangan})
       >(
         context: context,
         builder:
@@ -322,6 +349,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         Text(
                           'Konveksi: $konveksi\n'
                           'Nama barang: $namaBarang\n'
+                          'Ukuran: $ukuran\n'
                           'Jumlah diserahkan: $jumlah $satuanBarang\n'
                           'Sudah diterima: $jumlahDiterima $satuanBarang',
                         ),
@@ -333,6 +361,15 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                             labelText: 'Jumlah yang diterima ($satuanBarang)',
                             helperText:
                                 'Boleh berbeda dari jumlah yang diserahkan.',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: warnaController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(
+                            labelText: 'Warna',
+                            hintText: 'Masukkan warna barang',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -380,9 +417,19 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                             );
                             return;
                           }
+                          final warna = warnaController.text.trim();
+                          if (warna.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Warna barang wajib diisi.'),
+                              ),
+                            );
+                            return;
+                          }
                           Navigator.pop(dialogContext, (
                             jumlah: jumlahDiterimaSekarang,
                             selesai: tandaiSelesai,
+                            warna: warna,
                             keterangan: keteranganController.text.trim(),
                           ));
                         },
@@ -398,6 +445,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
         penyerahanId: penyerahanId,
         jumlahDiterima: penerimaan.jumlah,
         selesai: penerimaan.selesai,
+        warna: penerimaan.warna,
         keterangan: penerimaan.keterangan,
         waktu: DateTime.now(),
       );
@@ -418,6 +466,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       ).showSnackBar(SnackBar(content: Text('Gagal menerima barang: $error')));
     } finally {
       jumlahController.dispose();
+      warnaController.dispose();
       keteranganController.dispose();
     }
   }
