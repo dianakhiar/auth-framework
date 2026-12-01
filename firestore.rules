@@ -46,7 +46,8 @@ service cloud.firestore {
     }
 
     match /app_config/{configId} {
-      allow read: if hasAppAccess();
+      // Registration must read this config before a profile exists.
+      allow read: if signedIn();
       allow create: if signedIn()
         && configId == 'instance'
         && !exists(/databases/$(database)/documents/app_config/instance)
@@ -72,7 +73,7 @@ service cloud.firestore {
     }
     match /barang_keluar/{document=**} {
       allow read: if hasAppAccess();
-      allow create: if signedIn() && role() in ['admin', 'owner', 'staff', 'kordinator'];
+      allow create: if hasAppAccess() && role() in ['admin', 'owner', 'staff', 'kordinator'];
       allow update, delete: if canWriteInventory();
     }
     match /menu_kombinasi/{document=**} {
