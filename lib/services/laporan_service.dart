@@ -3,29 +3,42 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class LaporanService {
   final _db = FirebaseFirestore.instance;
 
+  Future<Map<String, dynamic>> _detailBarang(Map<String, dynamic> data) async {
+    Map<String, dynamic> barang = {};
+    final barangId = data['barangId']?.toString();
+    if (barangId != null && barangId.isNotEmpty) {
+      final snapshot = await _db.collection('barang').doc(barangId).get();
+      barang = snapshot.data() ?? {};
+    }
+    return {
+      'warna': data['warna'] ?? barang['warna'] ?? '-',
+      'ukuran': data['ukuran'] ?? barang['ukuran'] ?? '-',
+    };
+  }
+
   // ================= BARANG MASUK =================
   Future<List<Map<String, dynamic>>> getLaporanMasuk(
     Timestamp startTs,
     Timestamp endTs,
   ) async {
     final List<Map<String, dynamic>> result = [];
+    final snapMasuk = await _db
+        .collection('barang_masuk')
+        .where('waktu', isGreaterThanOrEqualTo: startTs)
+        .where('waktu', isLessThanOrEqualTo: endTs)
+        .orderBy('waktu')
+        .get();
 
-    // 1️⃣ BARANG MASUK MANUAL (data tunggal)
-    final snapMasuk =
-        await _db
-            .collection('barang_masuk')
-            .where('waktu', isGreaterThanOrEqualTo: startTs)
-            .where('waktu', isLessThanOrEqualTo: endTs)
-            .orderBy('waktu')
-            .get();
-
-    for (var d in snapMasuk.docs) {
-      final data = d.data();
+    for (final doc in snapMasuk.docs) {
+      final data = doc.data();
+      final detail = await _detailBarang(data);
       result.add({
         'namaBarang': data['nama_barang'] ?? data['namaBarang'] ?? '-',
         'jumlah': data['jumlah'] ?? 0,
         'satuan': data['satuan'] ?? '-',
         'konveksi': data['konveksi'] ?? '-',
+        'warna': detail['warna'],
+        'ukuran': detail['ukuran'],
         'bahanDiserahkan': data['bahanDiserahkan'] ?? '-',
         'user': data['email'] ?? '-',
         'waktu': (data['waktu'] as Timestamp).toDate(),
@@ -33,34 +46,31 @@ class LaporanService {
       });
     }
 
-    // 2️⃣ BARANG MASUK DARI PESANAN (data tunggal)
-    final snapPesanan =
-        await _db
-            .collection('pesanan')
-            .where('jumlahDiterima', isGreaterThan: 0)
-            .get();
+    // Data pesanan lama tetap dibaca jika masih ada di Firestore.
+    final snapPesanan = await _db
+        .collection('pesanan')
+        .where('jumlahDiterima', isGreaterThan: 0)
+        .get();
 
-    for (var d in snapPesanan.docs) {
-      final data = d.data();
-      final tanggalPesanan =
-          (data['tanggalPesanan'] as Timestamp?)?.toDate() ??
+    for (final doc in snapPesanan.docs) {
+      final data = doc.data();
+      final waktu = (data['tanggalPesanan'] as Timestamp?)?.toDate() ??
           (data['createdAt'] as Timestamp).toDate();
-
-      if (!tanggalPesanan.isBefore(startTs.toDate()) &&
-          !tanggalPesanan.isAfter(endTs.toDate())) {
+      if (!waktu.isBefore(startTs.toDate()) && !waktu.isAfter(endTs.toDate())) {
         result.add({
           'namaBarang': data['nama_barang'] ?? data['namaBarang'] ?? '-',
           'jumlah': data['jumlahDiterima'] ?? 0,
           'satuan': data['satuan'] ?? '-',
+          'warna': data['warna'] ?? '-',
+          'ukuran': data['ukuran'] ?? '-',
           'user': data['email'] ?? '-',
-          'waktu': tanggalPesanan,
+          'waktu': waktu,
           'tipe': 'Pesanan',
         });
       }
     }
 
-    result.sort((a, b) => (a['waktu'] as DateTime).compareTo(b['waktu']));
-
+    result.sort((a, b) => (a['waktu'] as DateTime).compareTo(b['waktu'] as DateTime));
     return result;
   }
 
@@ -69,25 +79,29 @@ class LaporanService {
     Timestamp startTs,
     Timestamp endTs,
   ) async {
-    final snap =
-        await _db
-            .collection('barang_keluar')
-            .where('waktu', isGreaterThanOrEqualTo: startTs)
-            .where('waktu', isLessThanOrEqualTo: endTs)
-            .orderBy('waktu')
-            .get();
+    final snap = await _db
+        .collection('barang_keluar')
+        .where('waktu', isGreaterThanOrEqualTo: startTs)
+        .where('waktu', isLessThanOrEqualTo: endTs)
+        .orderBy('waktu')
+        .get();
 
-    return snap.docs.map((d) {
-      final data = d.data();
-      return {
+    final List<Map<String, dynamic>> result = [];
+    for (final doc in snap.docs) {
+      final data = doc.data();
+      final detail = await _detailBarang(data);
+      result.add({
         'namaBarang': data['nama_barang'] ?? data['namaBarang'] ?? '-',
         'jumlah': data['jumlah'] ?? 0,
         'satuan': data['satuan'] ?? '-',
         'konveksi': data['konveksi'] ?? '-',
+        'warna': detail['warna'],
+        'ukuran': detail['ukuran'],
         'user': data['user'] ?? data['email'] ?? '-',
         'waktu': (data['waktu'] as Timestamp).toDate(),
         'tipe': 'Keluar',
-      };
-    }).toList();
+      });
+    }
+    return result;
   }
 }
