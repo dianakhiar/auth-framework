@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../services/firestore_service.dart';
+import '../utils/dokumen_konveksi_pdf.dart';
 
 class BarangMasukPage extends StatefulWidget {
   const BarangMasukPage({super.key});
@@ -441,14 +442,35 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       );
       if (penerimaan == null) return;
 
+      final waktuPenerimaan = DateTime.now();
       await FirestoreService.terimaHasilKonveksi(
         penyerahanId: penyerahanId,
         jumlahDiterima: penerimaan.jumlah,
         selesai: penerimaan.selesai,
         warna: penerimaan.warna,
         keterangan: penerimaan.keterangan,
-        waktu: DateTime.now(),
+        waktu: waktuPenerimaan,
       );
+      try {
+        await cetakSuratTerimaKonveksi(
+          nomor: 'ST-${waktuPenerimaan.millisecondsSinceEpoch}',
+          konveksi: konveksi,
+          namaBarang: namaBarang,
+          jumlahDiserahkan: int.tryParse(jumlah) ?? 0,
+          jumlahDiterima: penerimaan.jumlah,
+          satuan: satuanBarang,
+          warna: penerimaan.warna,
+          ukuran: ukuran,
+          keterangan: penerimaan.keterangan,
+          waktu: waktuPenerimaan,
+        );
+      } catch (printError) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Penerimaan tersimpan, tetapi PDF surat terima gagal dibuka: $printError')),
+          );
+        }
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
