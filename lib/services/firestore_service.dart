@@ -598,6 +598,42 @@ class FirestoreService {
     });
   }
 
+  /// Memperbarui data penyerahan ke konveksi yang sudah tersimpan.
+  static Future<void> updatePenyerahanKonveksi({
+    required String penyerahanId,
+    required String namaBarang,
+    required int jumlah,
+    required String satuan,
+    required String konveksi,
+    required String ukuran,
+    String keterangan = '',
+  }) async {
+    if (jumlah <= 0) throw ArgumentError.value(jumlah, 'jumlah', 'Harus lebih dari 0');
+    if (konveksi.trim().isEmpty || namaBarang.trim().isEmpty || ukuran.trim().isEmpty) {
+      throw ArgumentError('Nama konveksi, nama barang, dan ukuran wajib diisi.');
+    }
+
+    final ref = FirestoreHelper.doc('barang_keluar', penyerahanId);
+    await FirebaseFirestore.instance.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      if (!snap.exists) throw Exception('Data penyerahan tidak ditemukan.');
+      final data = snap.data()!;
+      final jumlahDiterima = (data['jumlahDiterima'] as num?) ?? 0;
+      if (jumlahDiterima > 0 || data['status'] == 'selesai' || data['status'] == 'diterima') {
+        throw Exception('Data tidak dapat diedit karena hasil konveksi sudah mulai diterima.');
+      }
+      tx.update(ref, {
+        'nama_barang': namaBarang.trim(),
+        'jumlah': jumlah,
+        'satuan': satuan,
+        'konveksi': konveksi.trim(),
+        'ukuran': ukuran.trim(),
+        'keterangan': keterangan.trim(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
   /// ================= BARANG KELUAR =================
   /// Mencatat penyerahan barang ke konveksi tanpa mengubah stok gudang.
   static Future<void> barangKeluar({
