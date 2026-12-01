@@ -335,7 +335,7 @@ class _LaporanPageState extends State<LaporanPage> {
                                         [
                                           'Tanggal',
                                           'Nama Barang',
-                                          'Konveksi / Penerima',
+                                          'Konveksi',
                                           'Masuk',
                                           'Keluar',
                                           'Satuan',
