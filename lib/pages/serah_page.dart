@@ -62,7 +62,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: 1000,
+                width: 1150,
                 child: Table(
                   border: TableBorder.all(
                     color: Colors.grey.shade300,
@@ -70,19 +70,21 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                   ),
                   columnWidths: const {
                     0: FlexColumnWidth(0.7),
-                    1: FlexColumnWidth(1.7),
-                    2: FlexColumnWidth(2),
-                    3: FlexColumnWidth(1),
-                    4: FlexColumnWidth(0.9),
-                    5: FlexColumnWidth(1),
-                    6: FlexColumnWidth(1.8),
-                    7: FlexColumnWidth(0.9),
+                    1: FlexColumnWidth(1.6),
+                    2: FlexColumnWidth(1.7),
+                    3: FlexColumnWidth(2),
+                    4: FlexColumnWidth(1),
+                    5: FlexColumnWidth(0.9),
+                    6: FlexColumnWidth(1),
+                    7: FlexColumnWidth(1.8),
+                    8: FlexColumnWidth(0.9),
                   },
                   children: [
                     TableRow(
                       decoration: BoxDecoration(color: Colors.blue.shade700),
                       children: [
                         _buildHeaderCell('No'),
+                        _buildHeaderCell('Tanggal Ambil'),
                         _buildHeaderCell('Nama Konveksi'),
                         _buildHeaderCell('Nama Barang'),
                         _buildHeaderCell('Jumlah'),
@@ -97,6 +99,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                       final doc = entry.value;
                       final data = doc.data();
 
+                      final tanggalAmbil = _formatTanggalAmbil(data['waktu']);
                       final konveksi = (data['konveksi'] ?? '-').toString();
                       final namaBarang = (data['nama_barang'] ?? data['namaBarang'] ?? '-').toString();
                       final jumlah = (data['jumlah'] ?? 0).toString();
@@ -114,6 +117,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             '${index + 1}',
                             textAlign: TextAlign.center,
                           ),
+                          _buildDataCell(tanggalAmbil, textAlign: TextAlign.center),
                           _buildDataCell(konveksi),
                           _buildDataCell(namaBarang),
                           _buildDataCell(jumlah, textAlign: TextAlign.center),
@@ -154,6 +158,23 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
         child: const Icon(Icons.add, color: Colors.green),
       ),
     );
+  }
+
+  String _formatTanggalAmbil(dynamic value) {
+    DateTime? tanggal;
+    if (value is Timestamp) {
+      tanggal = value.toDate().toLocal();
+    } else if (value is DateTime) {
+      tanggal = value.toLocal();
+    }
+
+    if (tanggal == null) return '-';
+    final hari = tanggal.day.toString().padLeft(2, '0');
+    final bulan = tanggal.month.toString().padLeft(2, '0');
+    final tahun = tanggal.year.toString();
+    final jam = tanggal.hour.toString().padLeft(2, '0');
+    final menit = tanggal.minute.toString().padLeft(2, '0');
+    return '$hari/$bulan/$tahun $jam:$menit';
   }
 
   Widget _buildHeaderCell(String text) {
