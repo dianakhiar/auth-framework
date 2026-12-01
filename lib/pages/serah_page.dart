@@ -35,7 +35,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Penyerahan ke Konveksi')),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: FirestoreService.getBarang(),
+        stream: FirestoreService.getPenyerahanKonveksi(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
@@ -54,7 +54,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
           final docs = snapshot.data?.docs ?? [];
 
           if (docs.isEmpty) {
-            return const Center(child: Text('Belum ada data barang.'));
+            return const Center(child: Text('Belum ada data penyerahan ke konveksi.'));
           }
 
           return SingleChildScrollView(
@@ -62,7 +62,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: 900,
+                width: 1000,
                 child: Table(
                   border: TableBorder.all(
                     color: Colors.grey.shade300,
@@ -73,21 +73,23 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                     1: FlexColumnWidth(1.7),
                     2: FlexColumnWidth(2),
                     3: FlexColumnWidth(1),
-                    4: FlexColumnWidth(1),
-                    5: FlexColumnWidth(0.8),
-                    6: FlexColumnWidth(2),
+                    4: FlexColumnWidth(0.9),
+                    5: FlexColumnWidth(1),
+                    6: FlexColumnWidth(1.8),
+                    7: FlexColumnWidth(0.9),
                   },
                   children: [
                     TableRow(
                       decoration: BoxDecoration(color: Colors.blue.shade700),
                       children: [
                         _buildHeaderCell('No'),
-                        _buildHeaderCell('Nama'),
+                        _buildHeaderCell('Nama Konveksi'),
                         _buildHeaderCell('Nama Barang'),
-                        _buildHeaderCell('Stok'),
+                        _buildHeaderCell('Jumlah'),
                         _buildHeaderCell('Satuan'),
-                        _buildHeaderCell('Aksi'),
+                        _buildHeaderCell('Ukuran'),
                         _buildHeaderCell('Keterangan'),
+                        _buildHeaderCell('Aksi'),
                       ],
                     ),
                     ...docs.asMap().entries.map((entry) {
@@ -95,12 +97,11 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                       final doc = entry.value;
                       final data = doc.data();
 
-                      // 'nama' adalah nama orang; 'nama_barang' adalah nama produk.
-                      final namaOrang = (data['nama'] ?? '-').toString();
-                      final namaBarang =
-                          (data['nama_barang'] ?? '-').toString();
-                      final stok = (data['stok'] ?? 0).toString();
+                      final konveksi = (data['konveksi'] ?? '-').toString();
+                      final namaBarang = (data['nama_barang'] ?? data['namaBarang'] ?? '-').toString();
+                      final jumlah = (data['jumlah'] ?? 0).toString();
                       final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                      final ukuran = (data['ukuran'] ?? '-').toString();
                       final keterangan = (data['keterangan'] ?? '-').toString();
 
                       return TableRow(
@@ -113,34 +114,29 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             '${index + 1}',
                             textAlign: TextAlign.center,
                           ),
-                          _buildDataCell(namaOrang),
+                          _buildDataCell(konveksi),
                           _buildDataCell(namaBarang),
-                          _buildDataCell(stok, textAlign: TextAlign.center),
-                          _buildDataCell(
-                            satuanBarang,
-                            textAlign: TextAlign.center,
-                          ),
+                          _buildDataCell(jumlah, textAlign: TextAlign.center),
+                          _buildDataCell(satuanBarang, textAlign: TextAlign.center),
+                          _buildDataCell(ukuran, textAlign: TextAlign.center),
+                          _buildDataCell(keterangan, textAlign: TextAlign.center),
                           Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 8,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                             child: Center(
                               child: IconButton(
-                                tooltip: 'Serahkan ke konveksi',
-                                icon: const Icon(Icons.outbox, size: 20),
-                                onPressed:
-                                    () => _dialogKeluar(
-                                      barangId: doc.id,
-                                      namaBarang: namaBarang,
-                                      satuanBarang: satuanBarang,
-                                    ),
+                                tooltip: 'Edit penyerahan',
+                                icon: const Icon(Icons.edit, size: 20),
+                                onPressed: () => _dialogKeluar(
+                                  penyerahanId: doc.id,
+                                  namaBarang: namaBarang,
+                                  jumlah: jumlah,
+                                  konveksi: konveksi,
+                                  ukuran: ukuran,
+                                  satuanBarang: satuanBarang,
+                                  keterangan: keterangan,
+                                ),
                               ),
                             ),
-                          ),
-                          _buildDataCell(
-                            keterangan,
-                            textAlign: TextAlign.center,
                           ),
                         ],
                       );
@@ -189,16 +185,21 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
   }
 
   Future<void> _dialogKeluar({
-    String? barangId,
+    String? penyerahanId,
     String namaBarang = '',
+    String jumlah = '',
+    String konveksi = '',
+    String ukuran = '',
     String satuanBarang = 'pcs',
+    String keterangan = '',
   }) async {
     namaBarangCtrl.text = namaBarang == '-' ? '' : namaBarang;
-    jumlahCtrl.clear();
-    konveksiCtrl.clear();
-    ukuranCtrl.clear();
-    keteranganCtrl.clear();
+    jumlahCtrl.text = jumlah;
+    konveksiCtrl.text = konveksi == '-' ? '' : konveksi;
+    ukuranCtrl.text = ukuran == '-' ? '' : ukuran;
+    keteranganCtrl.text = keterangan == '-' ? '' : keterangan;
     satuan = daftarSatuan.contains(satuanBarang) ? satuanBarang : 'pcs';
+    final sedangEdit = penyerahanId != null;
 
     await showDialog<void>(
       context: context,
@@ -207,13 +208,12 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
             builder:
                 (context, setDialogState) => AlertDialog(
                   scrollable: true,
-                  title: const Text('Serahkan Barang ke Konveksi'),
+                  title: Text(sedangEdit ? 'Edit Penyerahan ke Konveksi' : 'Serahkan Barang ke Konveksi'),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Catat penyerahan barang mentah ke konveksi. '
-                        'Stok gudang tidak akan berubah.',
+                        'Data penyerahan ke konveksi. Perubahan ini tidak mengubah stok gudang.',
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -319,16 +319,27 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                         }
 
                         try {
-                          await FirestoreService.barangKeluar(
-                            barangId: barangId,
-                            namaBarang: namaBarangDiserahkan,
-                            jumlah: jumlah,
-                            satuan: satuan,
-                            konveksi: konveksi,
-                            ukuran: ukuranCtrl.text.trim(),
-                            keterangan: keteranganCtrl.text.trim(),
-                            waktu: Timestamp.now(),
-                          );
+                          if (sedangEdit) {
+                            await FirestoreService.updatePenyerahanKonveksi(
+                              penyerahanId: penyerahanId,
+                              namaBarang: namaBarangDiserahkan,
+                              jumlah: jumlah,
+                              satuan: satuan,
+                              konveksi: konveksi,
+                              ukuran: ukuranCtrl.text.trim(),
+                              keterangan: keteranganCtrl.text.trim(),
+                            );
+                          } else {
+                            await FirestoreService.barangKeluar(
+                              namaBarang: namaBarangDiserahkan,
+                              jumlah: jumlah,
+                              satuan: satuan,
+                              konveksi: konveksi,
+                              ukuran: ukuranCtrl.text.trim(),
+                              keterangan: keteranganCtrl.text.trim(),
+                              waktu: Timestamp.now(),
+                            );
+                          }
 
                           if (!mounted || !dialogContext.mounted) return;
                           namaBarangCtrl.clear();
@@ -338,7 +349,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           ScaffoldMessenger.of(this.context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Penyerahan barang berhasil dicatat. Stok gudang tidak berubah.',
+                                sedangEdit ? 'Data penyerahan berhasil diperbarui.' : 'Penyerahan barang berhasil dicatat. Stok gudang tidak berubah.',
                               ),
                             ),
                           );
@@ -353,7 +364,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           );
                         }
                       },
-                      child: const Text('Simpan'),
+                      child: Text(sedangEdit ? 'Simpan Perubahan' : 'Simpan'),
                     ),
                   ],
                 ),
