@@ -424,9 +424,11 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           keteranganCtrl.clear();
                           Navigator.pop(dialogContext);
                           ScaffoldMessenger.of(this.context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                sedangEdit ? 'Data penyerahan berhasil diperbarui.' : 'Penyerahan barang berhasil dicatat. Stok gudang tidak berubah.',
+                                sedangEdit
+                                    ? 'Data penyerahan berhasil diperbarui.'
+                                    : 'Penyerahan barang berhasil dicatat. Stok gudang tidak berubah.',
                               ),
                             ),
                           );
