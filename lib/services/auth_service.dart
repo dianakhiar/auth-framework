@@ -39,6 +39,8 @@ class AuthService {
     } catch (error) {
       final message = error.toString();
       if (!message.contains('Akun ini sudah dinonaktifkan') &&
+          !message.contains('Pendaftaran Anda masih menunggu persetujuan admin') &&
+          !message.contains('Pendaftaran Anda ditolak oleh admin') &&
           !message.contains('Profil pengguna tidak ditemukan')) {
         rethrow;
       }
@@ -53,6 +55,8 @@ class AuthService {
     } catch (error) {
       final message = error.toString();
       if (message.contains('Akun ini sudah dinonaktifkan') ||
+          message.contains('Pendaftaran Anda masih menunggu persetujuan admin') ||
+          message.contains('Pendaftaran Anda ditolak oleh admin') ||
           message.contains('Profil pengguna tidak ditemukan')) {
         await _auth.signOut();
         _role = null;
