@@ -19,9 +19,9 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Barang Masuk'),
+          title: const Text('Terima Barang'),
           bottom: const TabBar(
-            tabs: [Tab(text: 'Hasil Konveksi'), Tab(text: 'Stok Barang')],
+            tabs: [Tab(text: 'Hasil Konveksi'), Tab(text: 'Barang Diterima')],
           ),
         ),
         body: TabBarView(children: [_buildPenyerahanTab(), _buildStokTab()]),
@@ -236,7 +236,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                       _buildHeaderCell('No'),
                       _buildHeaderCell('Nama'),
                       _buildHeaderCell('Nama Barang'),
-                      _buildHeaderCell('Stok'),
+                      _buildHeaderCell('Jumlah'),
                       _buildHeaderCell('Satuan'),
                       _buildHeaderCell('Warna'),
                       _buildHeaderCell('Ukuran'),
