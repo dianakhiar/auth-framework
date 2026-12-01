@@ -6,6 +6,6 @@ class Barang {
   Barang({required this.id, required this.namaBarang, required this.stok});
 
   Map<String, dynamic> toMap() {
-    return {'nama barang': namaBarang, 'stok': stok};
+    return {'nama_barang': namaBarang, 'stok': stok};
   }
 }

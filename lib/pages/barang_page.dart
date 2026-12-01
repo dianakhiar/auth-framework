@@ -18,6 +18,213 @@ class _BarangPageState extends State<BarangPage> {
   bool get _canManageStock =>
       AuthService.role == 'admin' || AuthService.role == 'staff';
 
+  Future<void> _editBarang({
+    required String barangId,
+    required String nama,
+    required String namaBarang,
+    required int stok,
+    required String satuan,
+    required String kategoriAwal,
+    required String warna,
+    required String ukuran,
+    required String keterangan,
+  }) async {
+    final namaController = TextEditingController(text: nama);
+    final namaBarangController = TextEditingController(text: namaBarang);
+    final stokController = TextEditingController(text: stok.toString());
+    final satuanController = TextEditingController(text: satuan);
+    final warnaController = TextEditingController(text: warna);
+    final ukuranController = TextEditingController(text: ukuran);
+    final keteranganController = TextEditingController(text: keterangan);
+    final formKey = GlobalKey<FormState>();
+    var kategori = kategoriAwal.trim().isEmpty ? 'Celana' : kategoriAwal;
+    var isSaving = false;
+
+    try {
+      final kategoriSnapshot = await FirestoreService.getKategoriBarang().first;
+      final daftarKategori =
+          kategoriSnapshot.docs
+              .map((doc) => (doc.data()['nama'] ?? '').toString().trim())
+              .where((nama) => nama.isNotEmpty)
+              .toSet()
+              .toList();
+      if (!daftarKategori.contains('Celana')) {
+        daftarKategori.insert(0, 'Celana');
+      }
+      if (!daftarKategori.contains(kategori)) {
+        daftarKategori.insert(0, kategori);
+      }
+
+      if (!mounted) return;
+      final berhasil = await showDialog<bool>(
+        context: context,
+        builder:
+            (dialogContext) => StatefulBuilder(
+              builder:
+                  (dialogContext, setDialogState) => AlertDialog(
+                    scrollable: true,
+                    title: const Text('Edit data barang'),
+                    content: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextFormField(
+                            controller: namaController,
+                            decoration: const InputDecoration(
+                              labelText: 'Nama',
+                            ),
+                          ),
+                          TextFormField(
+                            controller: namaBarangController,
+                            decoration: const InputDecoration(
+                              labelText: 'Nama Barang',
+                            ),
+                            validator:
+                                (value) =>
+                                    value == null || value.trim().isEmpty
+                                        ? 'Nama barang wajib diisi'
+                                        : null,
+                          ),
+                          TextFormField(
+                            controller: stokController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Stok',
+                            ),
+                            validator: (value) {
+                              final jumlah = int.tryParse(value?.trim() ?? '');
+                              if (jumlah == null || jumlah < 0) {
+                                return 'Masukkan stok 0 atau lebih';
+                              }
+                              return null;
+                            },
+                          ),
+                          TextFormField(
+                            controller: satuanController,
+                            decoration: const InputDecoration(
+                              labelText: 'Satuan',
+                            ),
+                            validator:
+                                (value) =>
+                                    value == null || value.trim().isEmpty
+                                        ? 'Satuan wajib diisi'
+                                        : null,
+                          ),
+                          DropdownButtonFormField<String>(
+                            initialValue: kategori,
+                            items:
+                                daftarKategori
+                                    .map(
+                                      (item) => DropdownMenuItem(
+                                        value: item,
+                                        child: Text(item),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged: (value) {
+                              setDialogState(
+                                () => kategori = value ?? kategori,
+                              );
+                            },
+                            decoration: const InputDecoration(
+                              labelText: 'Kategori',
+                            ),
+                          ),
+                          TextFormField(
+                            controller: warnaController,
+                            decoration: const InputDecoration(
+                              labelText: 'Warna',
+                            ),
+                          ),
+                          TextFormField(
+                            controller: ukuranController,
+                            decoration: const InputDecoration(
+                              labelText: 'Ukuran',
+                            ),
+                          ),
+                          TextFormField(
+                            controller: keteranganController,
+                            maxLines: 2,
+                            decoration: const InputDecoration(
+                              labelText: 'Keterangan',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Batal'),
+                      ),
+                      FilledButton(
+                        onPressed:
+                            isSaving
+                                ? null
+                                : () async {
+                                  if (!formKey.currentState!.validate()) return;
+                                  setDialogState(() => isSaving = true);
+                                  try {
+                                    await FirestoreService.updateBarang(
+                                      barangId: barangId,
+                                      nama: namaController.text,
+                                      namaBarang: namaBarangController.text,
+                                      stok: int.parse(
+                                        stokController.text.trim(),
+                                      ),
+                                      satuan: satuanController.text,
+                                      kategori: kategori,
+                                      warna: warnaController.text,
+                                      ukuran: ukuranController.text,
+                                      keterangan: keteranganController.text,
+                                    );
+                                    if (dialogContext.mounted) {
+                                      Navigator.pop(dialogContext, true);
+                                    }
+                                  } catch (error) {
+                                    if (dialogContext.mounted) {
+                                      ScaffoldMessenger.of(
+                                        dialogContext,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Gagal memperbarui barang: $error',
+                                          ),
+                                        ),
+                                      );
+                                      setDialogState(() => isSaving = false);
+                                    }
+                                  }
+                                },
+                        child: const Text('Simpan'),
+                      ),
+                    ],
+                  ),
+            ),
+      );
+      if (berhasil == true && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Data barang berhasil diperbarui')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal memuat kategori barang: $error')),
+        );
+      }
+    } finally {
+      namaController.dispose();
+      namaBarangController.dispose();
+      stokController.dispose();
+      satuanController.dispose();
+      warnaController.dispose();
+      ukuranController.dispose();
+      keteranganController.dispose();
+    }
+  }
+
   void showEditKategoriDialog(
     BuildContext context,
     String docId,
@@ -52,6 +259,9 @@ class _BarangPageState extends State<BarangPage> {
                   if (tempKategori.isNotEmpty &&
                       !kategori.contains(tempKategori)) {
                     kategori.insert(0, tempKategori);
+                  }
+                  if (!kategori.contains('Celana')) {
+                    kategori.insert(0, 'Celana');
                   }
 
                   return DropdownButtonFormField<String>(
@@ -313,7 +523,10 @@ class _BarangPageState extends State<BarangPage> {
                         final warna = (data['warna'] ?? '-').toString();
                         final ukuran = (data['ukuran'] ?? '-').toString();
                         final namaBarang =
-                            (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                            (data['nama_barang'] ??
+                                    data['namaBarang'] ??
+                                    data['nama barang'] ??
+                                    '-')
                                 .toString();
                         final keterangan =
                             (data['keterangan'] ?? '').toString();
@@ -369,17 +582,44 @@ class _BarangPageState extends State<BarangPage> {
                               ),
                             ),
                             _canManageStock
-                                ? IconButton(
-                                  tooltip: 'Kurangi stok',
-                                  icon: const Icon(Icons.remove_circle_outline),
-                                  onPressed:
-                                      () => _kurangiStok(
-                                        context,
-                                        doc.id,
-                                        namaBarang,
-                                        satuan,
-                                        stok,
+                                ? Wrap(
+                                  spacing: 0,
+                                  children: [
+                                    IconButton(
+                                      tooltip: 'Edit barang',
+                                      icon: const Icon(Icons.edit_outlined),
+                                      onPressed:
+                                          () => _editBarang(
+                                            barangId: doc.id,
+                                            nama:
+                                                (data['nama'] ?? '').toString(),
+                                            namaBarang:
+                                                namaBarang == '-'
+                                                    ? ''
+                                                    : namaBarang,
+                                            stok: stok,
+                                            satuan: satuan,
+                                            kategoriAwal: kategori,
+                                            warna: warna == '-' ? '' : warna,
+                                            ukuran: ukuran == '-' ? '' : ukuran,
+                                            keterangan: keterangan,
+                                          ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Kurangi stok',
+                                      icon: const Icon(
+                                        Icons.remove_circle_outline,
                                       ),
+                                      onPressed:
+                                          () => _kurangiStok(
+                                            context,
+                                            doc.id,
+                                            namaBarang,
+                                            satuan,
+                                            stok,
+                                          ),
+                                    ),
+                                  ],
                                 )
                                 : const SizedBox.shrink(),
                           ],

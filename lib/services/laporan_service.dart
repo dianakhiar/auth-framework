@@ -22,7 +22,7 @@ class LaporanService {
     for (var d in snapMasuk.docs) {
       final data = d.data();
       result.add({
-        'namaBarang': data['namaBarang'] ?? '-',
+        'namaBarang': data['nama_barang'] ?? data['namaBarang'] ?? '-',
         'jumlah': data['jumlah'] ?? 0,
         'satuan': data['satuan'] ?? '-',
         'konveksi': data['konveksi'] ?? '-',
@@ -49,7 +49,7 @@ class LaporanService {
       if (!tanggalPesanan.isBefore(startTs.toDate()) &&
           !tanggalPesanan.isAfter(endTs.toDate())) {
         result.add({
-          'namaBarang': data['namaBarang'] ?? '-',
+          'namaBarang': data['nama_barang'] ?? data['namaBarang'] ?? '-',
           'jumlah': data['jumlahDiterima'] ?? 0,
           'satuan': data['satuan'] ?? '-',
           'user': data['email'] ?? '-',
@@ -80,7 +80,7 @@ class LaporanService {
     return snap.docs.map((d) {
       final data = d.data();
       return {
-        'namaBarang': data['namaBarang'] ?? '-',
+        'namaBarang': data['nama_barang'] ?? data['namaBarang'] ?? '-',
         'jumlah': data['jumlah'] ?? 0,
         'satuan': data['satuan'] ?? '-',
         'konveksi': data['konveksi'] ?? '-',

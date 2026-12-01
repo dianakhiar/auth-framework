@@ -5,13 +5,14 @@ import '../services/firestore_service.dart';
 
 class BarangDialogHelper {
   static const List<String> daftarSatuan = ['pcs', 'kodi'];
+  static const String kategoriDefault = 'Celana';
 
   static Future<void> showTambahBarangDialog(BuildContext context) async {
     final namaController = TextEditingController();
     final namaBarangController = TextEditingController();
     final stokController = TextEditingController();
     var satuan = 'pcs';
-    String? selectedKategori;
+    String? selectedKategori = kategoriDefault;
 
     try {
       await showDialog<void>(
@@ -60,9 +61,7 @@ class BarangDialogHelper {
                             setDialogState(() => satuan = value);
                           }
                         },
-                        decoration: const InputDecoration(
-                          labelText: "Satuan",
-                        ),
+                        decoration: const InputDecoration(labelText: "Satuan"),
                       ),
                       const SizedBox(height: 8),
                       StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -85,11 +84,8 @@ class BarangDialogHelper {
                                   )
                                   .where((nama) => nama.isNotEmpty)
                                   .toList();
-
-                          if (kategori.isEmpty) {
-                            return const Text(
-                              'Tambahkan kategori melalui Pengaturan Kategori.',
-                            );
+                          if (!kategori.contains(kategoriDefault)) {
+                            kategori.insert(0, kategoriDefault);
                           }
 
                           return DropdownButtonFormField<String>(
@@ -124,8 +120,16 @@ class BarangDialogHelper {
                     ),
                     ElevatedButton(
                       onPressed: () async {
-                        if (namaController.text.trim().isEmpty ||
-                            stokController.text.trim().isEmpty) {
+                        final namaBarang = namaBarangController.text.trim();
+                        final stok = int.tryParse(stokController.text.trim());
+                        if (namaBarang.isEmpty || stok == null || stok < 0) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Nama barang wajib diisi dan stok harus 0 atau lebih.',
+                              ),
+                            ),
+                          );
                           return;
                         }
 
@@ -138,16 +142,26 @@ class BarangDialogHelper {
                           return;
                         }
 
-                        await FirestoreService.tambahBarang(
-                          nama: namaController.text.trim(),
-                          namaBarang: namaBarangController.text.trim(),
-                          stok: int.parse(stokController.text),
-                          satuan: satuan,
-                          kategori: selectedKategori!,
-                        );
+                        try {
+                          await FirestoreService.tambahBarang(
+                            nama: namaController.text.trim(),
+                            namaBarang: namaBarang,
+                            stok: stok,
+                            satuan: satuan,
+                            kategori: selectedKategori!,
+                          );
 
-                        if (dialogContext.mounted) {
-                          Navigator.pop(dialogContext);
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext);
+                          }
+                        } catch (error) {
+                          if (dialogContext.mounted) {
+                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                              SnackBar(
+                                content: Text('Gagal menambah barang: $error'),
+                              ),
+                            );
+                          }
                         }
                       },
                       child: const Text("Simpan"),
