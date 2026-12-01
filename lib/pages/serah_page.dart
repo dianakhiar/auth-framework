@@ -219,6 +219,12 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     String keterangan = '',
     DateTime? waktuLama,
   }) async {
+    final konveksiLama = konveksi;
+    final namaBarangLama = namaBarang;
+    final jumlahLama = jumlah;
+    final satuanLama = satuanBarang;
+    final ukuranLama = ukuran;
+    final keteranganLama = keterangan;
     namaBarangCtrl.text = namaBarang == '-' ? '' : namaBarang;
     jumlahCtrl.text = jumlah;
     konveksiCtrl.text = konveksi == '-' ? '' : konveksi;
@@ -359,12 +365,12 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             try {
                               await cetakKuitansiRevisiKonveksi(
                                 nomor: 'SJ-$penyerahanId',
-                                konveksiLama: konveksi,
-                                namaBarangLama: namaBarang,
-                                jumlahLama: int.tryParse(jumlah) ?? 0,
-                                satuanLama: satuanBarang,
-                                ukuranLama: ukuran,
-                                keteranganLama: keterangan,
+                                konveksiLama: konveksiLama,
+                                namaBarangLama: namaBarangLama,
+                                jumlahLama: int.tryParse(jumlahLama) ?? 0,
+                                satuanLama: satuanLama,
+                                ukuranLama: ukuranLama,
+                                keteranganLama: keteranganLama,
                                 waktuLama: waktuLama ?? waktuRevisi,
                                 konveksiBaru: konveksiCtrl.text.trim(),
                                 namaBarangBaru: namaBarangDiserahkan,
