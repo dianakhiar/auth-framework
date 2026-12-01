@@ -96,11 +96,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                       // 'nama' adalah nama orang; 'nama_barang' adalah nama produk.
                       final namaOrang = (data['nama'] ?? '-').toString();
                       final namaBarang =
-                          (data['nama_barang'] ??
-                                  data['namaBarang'] ??
-                                  data['nama barang'] ??
-                                  '-')
-                              .toString();
+                          (data['nama_barang'] ?? '-').toString();
                       final stok = (data['stok'] ?? 0).toString();
                       final satuanBarang = (data['satuan'] ?? 'pcs').toString();
                       final keterangan = (data['keterangan'] ?? '-').toString();

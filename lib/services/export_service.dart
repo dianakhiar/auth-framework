@@ -44,12 +44,7 @@ class ExportService {
     for (var doc in snapshot.docs) {
       sheetObject
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-          .value = TextCellValue(
-        doc.data()['nama_barang'] ??
-            doc.data()['namaBarang'] ??
-            doc.data()['nama barang'] ??
-            '-',
-      );
+          .value = TextCellValue(doc.data()['nama_barang'] ?? '-');
       sheetObject
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
           .value = IntCellValue(doc['stok'] ?? 0);
@@ -74,13 +69,7 @@ class ExportService {
     rows.add(["Nama Barang", "Stok"]);
 
     for (var doc in snapshot.docs) {
-      rows.add([
-        doc.data()['nama_barang'] ??
-            doc.data()['namaBarang'] ??
-            doc.data()['nama barang'] ??
-            '-',
-        doc['stok'],
-      ]);
+      rows.add([doc.data()['nama_barang'] ?? '-', doc['stok']]);
     }
 
     _generateCSV(rows, "stok_barang.csv");

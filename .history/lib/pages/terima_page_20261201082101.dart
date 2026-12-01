@@ -1,0 +1,473 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../services/firestore_service.dart';
+
+class BarangMasukPage extends StatefulWidget {
+  const BarangMasukPage({super.key});
+
+  @override
+  State<BarangMasukPage> createState() => _BarangMasukPageState();
+}
+
+class _BarangMasukPageState extends State<BarangMasukPage> {
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Barang Masuk'),
+          bottom: const TabBar(
+            tabs: [Tab(text: 'Hasil Konveksi'), Tab(text: 'Stok Barang')],
+          ),
+        ),
+        body: TabBarView(children: [_buildPenyerahanTab(), _buildStokTab()]),
+      ),
+    );
+  }
+
+  Widget _buildPenyerahanTab() {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirestoreService.getPenyerahanKonveksi(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Gagal memuat penyerahan:\n${snapshot.error}'),
+            ),
+          );
+        }
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data?.docs ?? [];
+        if (docs.isEmpty) {
+          return const Center(
+            child: Text(
+              'Belum ada data penyerahan dari halaman Barang Keluar.',
+            ),
+          );
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: 1100,
+              child: Table(
+                border: TableBorder.all(color: Colors.grey.shade300),
+                columnWidths: const {
+                  0: FlexColumnWidth(0.7),
+                  1: FlexColumnWidth(2),
+                  2: FlexColumnWidth(2),
+                  3: FlexColumnWidth(1),
+                  4: FlexColumnWidth(1),
+                  5: FlexColumnWidth(1.5),
+                  6: FlexColumnWidth(2.5),
+                },
+                children: [
+                  TableRow(
+                    decoration: BoxDecoration(color: Colors.blue.shade700),
+                    children:
+                        [
+                          'No',
+                          'Nama Konveksi',
+                          'Nama Barang',
+                          'Jumlah',
+                          'Satuan',
+                          'Tanggal Ambil',
+                          'Keterangan',
+                        ].map(_buildHeaderCell).toList(),
+                  ),
+                  ...docs.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final doc = entry.value;
+                    final data = doc.data();
+                    final namaBarang =
+                        (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                            .toString();
+                    final konveksi = (data['konveksi'] ?? '-').toString();
+                    final jumlah = (data['jumlah'] ?? 0).toString();
+                    final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                    final ukuran = (data['ukuran'] ?? '-').toString();
+                    final sudahDiterima =
+                        data['status'] == 'selesai' ||
+                        data['status'] == 'diterima' ||
+                        data['diterimaAt'] is Timestamp;
+                    final jumlahDiterima =
+                        (data['jumlahDiterima'] ?? 0).toString();
+                    final waktuAmbil =
+                        data['lastDiterimaAt'] ?? data['diterimaAt'];
+                    final tanggalAmbil =
+                        waktuAmbil is Timestamp
+                            ? DateFormat(
+                              'dd-MM-yyyy',
+                            ).format(waktuAmbil.toDate())
+                            : '-';
+                    final keterangan = (data['keterangan'] ?? '').toString();
+
+                    return TableRow(
+                      decoration: BoxDecoration(
+                        color:
+                            index.isEven ? Colors.grey.shade50 : Colors.white,
+                      ),
+                      children: [
+                        _buildDataCell(
+                          '${index + 1}',
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(konveksi),
+                        _buildDataCell(namaBarang),
+                        _buildDataCell(jumlah, textAlign: TextAlign.center),
+                        _buildDataCell(
+                          satuanBarang,
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(
+                          tanggalAmbil,
+                          textAlign: TextAlign.center,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  keterangan.isEmpty ? '-' : keterangan,
+                                  style: const TextStyle(fontSize: 12),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip:
+                                    sudahDiterima
+                                        ? 'Selesai: $jumlahDiterima $satuanBarang diterima'
+                                        : 'Terima barang',
+                                icon: Icon(
+                                  sudahDiterima
+                                      ? Icons.check_circle
+                                      : Icons.move_to_inbox_outlined,
+                                ),
+                                onPressed:
+                                    sudahDiterima
+                                        ? null
+                                        : () => _konfirmasiPenerimaan(
+                                          penyerahanId: doc.id,
+                                          namaBarang: namaBarang,
+                                          ukuran: ukuran,
+                                          konveksi: konveksi,
+                                          jumlah: jumlah,
+                                          satuanBarang: satuanBarang,
+                                          jumlahDiterima: jumlahDiterima,
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStokTab() {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirestoreService.getBarang(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Gagal memuat data barang:\n${snapshot.error}'),
+            ),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data?.docs ?? [];
+
+        if (docs.isEmpty) {
+          return const Center(child: Text('Belum ada data barang.'));
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: 1100,
+              child: Table(
+                border: TableBorder.all(color: Colors.grey.shade300, width: 1),
+                columnWidths: const {
+                  0: FlexColumnWidth(0.7),
+                  1: FlexColumnWidth(1.7),
+                  2: FlexColumnWidth(2),
+                  3: FlexColumnWidth(1),
+                  4: FlexColumnWidth(1),
+                  5: FlexColumnWidth(1.2),
+                  6: FlexColumnWidth(1.2),
+                  7: FlexColumnWidth(2),
+                },
+                children: [
+                  TableRow(
+                    decoration: BoxDecoration(color: Colors.blue.shade700),
+                    children: [
+                      _buildHeaderCell('No'),
+                      _buildHeaderCell('Nama'),
+                      _buildHeaderCell('Nama Barang'),
+                      _buildHeaderCell('Stok'),
+                      _buildHeaderCell('Satuan'),
+                      _buildHeaderCell('Warna'),
+                      _buildHeaderCell('Ukuran'),
+                      _buildHeaderCell('Keterangan'),
+                    ],
+                  ),
+                  ...docs.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final data = entry.value.data();
+
+                    // 'nama' adalah nama orang; 'nama_barang' adalah nama produk.
+                    final namaOrang = (data['nama'] ?? '-').toString();
+                    final namaBarang = (data['nama_barang'] ?? '-').toString();
+                    final stok = (data['stok'] ?? 0).toString();
+                    final satuanBarang = (data['satuan'] ?? 'pcs').toString();
+                    final warna = (data['warna'] ?? '-').toString();
+                    final ukuran = (data['ukuran'] ?? '-').toString();
+                    final keterangan = (data['keterangan'] ?? '-').toString();
+
+                    return TableRow(
+                      decoration: BoxDecoration(
+                        color:
+                            index.isEven ? Colors.grey.shade50 : Colors.white,
+                      ),
+                      children: [
+                        _buildDataCell(
+                          '${index + 1}',
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(namaOrang),
+                        _buildDataCell(namaBarang),
+                        _buildDataCell(stok, textAlign: TextAlign.center),
+                        _buildDataCell(
+                          satuanBarang,
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(warna, textAlign: TextAlign.center),
+                        _buildDataCell(ukuran, textAlign: TextAlign.center),
+                        _buildDataCell(keterangan, textAlign: TextAlign.center),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeaderCell(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 13,
+        ),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+
+  Widget _buildDataCell(String text, {TextAlign textAlign = TextAlign.left}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12),
+        textAlign: textAlign,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Future<void> _konfirmasiPenerimaan({
+    required String penyerahanId,
+    required String namaBarang,
+    required String ukuran,
+    required String konveksi,
+    required String jumlah,
+    required String satuanBarang,
+    required String jumlahDiterima,
+  }) async {
+    final jumlahController = TextEditingController(
+      text: (int.tryParse(jumlah) ?? 0).toString(),
+    );
+    final warnaController = TextEditingController();
+    final keteranganController = TextEditingController();
+    var tandaiSelesai = true;
+
+    try {
+      final penerimaan = await showDialog<
+        ({int jumlah, bool selesai, String warna, String keterangan})
+      >(
+        context: context,
+        builder:
+            (dialogContext) => StatefulBuilder(
+              builder:
+                  (dialogContext, setDialogState) => AlertDialog(
+                    scrollable: true,
+                    title: const Text('Terima barang dari konveksi'),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Konveksi: $konveksi\n'
+                          'Nama barang: $namaBarang\n'
+                          'Ukuran: $ukuran\n'
+                          'Jumlah diserahkan: $jumlah $satuanBarang\n'
+                          'Sudah diterima: $jumlahDiterima $satuanBarang',
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: jumlahController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Jumlah yang diterima ($satuanBarang)',
+                            helperText:
+                                'Boleh berbeda dari jumlah yang diserahkan.',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: warnaController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(
+                            labelText: 'Warna',
+                            hintText: 'Masukkan warna barang',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: keteranganController,
+                          textCapitalization: TextCapitalization.sentences,
+                          maxLines: 2,
+                          decoration: const InputDecoration(
+                            labelText: 'Keterangan',
+                            hintText: 'Catatan penerimaan (opsional)',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: tandaiSelesai,
+                          title: const Text('Tandai penyerahan selesai'),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          onChanged: (value) {
+                            setDialogState(() {
+                              tandaiSelesai = value ?? false;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text('Batal'),
+                      ),
+                      FilledButton(
+                        onPressed: () {
+                          final jumlahDiterimaSekarang = int.tryParse(
+                            jumlahController.text.trim(),
+                          );
+                          if (jumlahDiterimaSekarang == null ||
+                              jumlahDiterimaSekarang <= 0) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Jumlah diterima harus lebih dari 0.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          final warna = warnaController.text.trim();
+                          if (warna.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Warna barang wajib diisi.'),
+                              ),
+                            );
+                            return;
+                          }
+                          Navigator.pop(dialogContext, (
+                            jumlah: jumlahDiterimaSekarang,
+                            selesai: tandaiSelesai,
+                            warna: warna,
+                            keterangan: keteranganController.text.trim(),
+                          ));
+                        },
+                        child: const Text('Terima'),
+                      ),
+                    ],
+                  ),
+            ),
+      );
+      if (penerimaan == null) return;
+
+      await FirestoreService.terimaHasilKonveksi(
+        penyerahanId: penyerahanId,
+        jumlahDiterima: penerimaan.jumlah,
+        selesai: penerimaan.selesai,
+        warna: penerimaan.warna,
+        keterangan: penerimaan.keterangan,
+        waktu: DateTime.now(),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            penerimaan.selesai
+                ? 'Barang diterima dan penyerahan selesai.'
+                : 'Penerimaan parsial dicatat; penyerahan masih menunggu.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal menerima barang: $error')));
+    } finally {
+      jumlahController.dispose();
+      warnaController.dispose();
+      keteranganController.dispose();
+    }
+  }
+}

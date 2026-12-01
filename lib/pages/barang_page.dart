@@ -523,11 +523,7 @@ class _BarangPageState extends State<BarangPage> {
                         final warna = (data['warna'] ?? '-').toString();
                         final ukuran = (data['ukuran'] ?? '-').toString();
                         final namaBarang =
-                            (data['nama_barang'] ??
-                                    data['namaBarang'] ??
-                                    data['nama barang'] ??
-                                    '-')
-                                .toString();
+                            (data['nama_barang'] ?? '-').toString();
                         final keterangan =
                             (data['keterangan'] ?? '').toString();
                         final isAlternate = index % 2 == 0;

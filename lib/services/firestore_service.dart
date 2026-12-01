@@ -103,8 +103,6 @@ class FirestoreService {
       'warna': warna.trim(),
       'ukuran': ukuran.trim(),
       'keterangan': keterangan.trim(),
-      'namaBarang': FieldValue.delete(),
-      'nama barang': FieldValue.delete(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
@@ -226,13 +224,7 @@ class FirestoreService {
     }
 
     final handover = handoverSnapshot.data()!;
-    final namaBarang =
-        (handover['nama_barang'] ??
-                handover['namaBarang'] ??
-                handover['nama barang'] ??
-                '')
-            .toString()
-            .trim();
+    final namaBarang = (handover['nama_barang'] ?? '').toString().trim();
     final jumlah = handover['jumlah'];
     final satuan = (handover['satuan'] ?? 'pcs').toString();
     final ukuran = (handover['ukuran'] ?? '').toString().trim();
@@ -246,13 +238,7 @@ class FirestoreService {
       final sourceSnapshot =
           await FirestoreHelper.doc('barang', sourceBarangId).get();
       final sourceData = sourceSnapshot.data();
-      final sourceName =
-          (sourceData?['nama_barang'] ??
-                  sourceData?['namaBarang'] ??
-                  sourceData?['nama barang'] ??
-                  '')
-              .toString()
-              .trim();
+      final sourceName = (sourceData?['nama_barang'] ?? '').toString().trim();
       if (sourceSnapshot.exists &&
           sourceName.toLowerCase() == namaBarang.toLowerCase()) {
         sourceBarang = sourceData;
@@ -263,18 +249,8 @@ class FirestoreService {
         await barangCollection
             .where('nama_barang', isEqualTo: namaBarang)
             .get();
-    final legacyName =
-        await barangCollection.where('namaBarang', isEqualTo: namaBarang).get();
-    final legacySpacedName =
-        await barangCollection
-            .where('nama barang', isEqualTo: namaBarang)
-            .get();
     final namedItems =
-        {
-          for (final doc in currentName.docs) doc.id: doc,
-          for (final doc in legacyName.docs) doc.id: doc,
-          for (final doc in legacySpacedName.docs) doc.id: doc,
-        }.values.toList();
+        {for (final doc in currentName.docs) doc.id: doc}.values.toList();
     final normalizedWarna = warna.trim().toLowerCase();
     final normalizedUkuran = ukuran.toLowerCase();
     final matchingVariants =
@@ -367,8 +343,6 @@ class FirestoreService {
           'nama_barang': namaBarang,
           'warna': warna.trim(),
           'ukuran': ukuran,
-          'namaBarang': FieldValue.delete(),
-          'nama barang': FieldValue.delete(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
         dataMasuk['kategori'] = existing['kategori'] ?? kategori;
@@ -514,13 +488,7 @@ class FirestoreService {
     final snapshot = await barangCol.get();
     final Map<String, DocumentSnapshot<Map<String, dynamic>>> existing = {
       for (final d in snapshot.docs)
-        ((d.data()['nama_barang'] ??
-                    d.data()['namaBarang'] ??
-                    d.data()['nama barang'] ??
-                    '')
-                .toString()
-                .toLowerCase()):
-            d,
+        ((d.data()['nama_barang'] ?? '').toString().toLowerCase()): d,
     };
 
     int berhasil = 0;
@@ -552,8 +520,6 @@ class FirestoreService {
             'stok': stok,
             'satuan': satuan,
             'kategori': kategori,
-            'namaBarang': FieldValue.delete(),
-            'nama barang': FieldValue.delete(),
             'updatedAt': FieldValue.serverTimestamp(),
           });
         } else {
