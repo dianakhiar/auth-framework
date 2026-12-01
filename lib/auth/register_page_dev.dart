@@ -94,7 +94,7 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
         print('Sending verification to: ${user.email}');
 
         await user.sendEmailVerification();
-        _showMessage('Email verifikasi dikirim — periksa inbox/spam.');
+        _showMessage('Email verifikasi dikirim. Akun Anda menunggu persetujuan admin.');
       } on FirebaseAuthException catch (e) {
         _showMessage('Gagal kirim verifikasi: ${e.message}');
         // ignore: avoid_print
@@ -125,8 +125,8 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
             children: [
               const SizedBox(height: 8),
               const Text(
-                'Akun pertama yang didaftarkan menjadi admin. Akun berikutnya '
-                'dibuat sebagai pengguna dan perannya dapat diatur oleh admin.',
+                'Akun pertama menjadi admin. Pendaftaran akun berikutnya harus '
+                'disetujui admin sebelum dapat digunakan.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
