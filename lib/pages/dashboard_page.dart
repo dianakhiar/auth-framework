@@ -89,7 +89,7 @@ class _DashboardPageState extends State<DashboardPage> {
         padding: const EdgeInsets.all(16),
 
         children: [
-          _menu(context, "Stok Barang", BarangPage(), Colors.red),
+          _menu(context, "Stok Barang", BarangPage()),
 
           if (canAccess(role!, ['admin', 'staff']))
             _menu(context, "Terima Barang", BarangMasukPage()),
