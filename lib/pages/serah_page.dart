@@ -321,7 +321,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                         try {
                           if (sedangEdit) {
                             await FirestoreService.updatePenyerahanKonveksi(
-                              penyerahanId: penyerahanId,
+                              penyerahanId: penyerahanId!,
                               namaBarang: namaBarangDiserahkan,
                               jumlah: jumlah,
                               satuan: satuan,
