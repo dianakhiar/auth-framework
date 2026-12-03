@@ -36,12 +36,15 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
               ),
             );
           }
-          if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           final docs = snapshot.data?.docs ?? [];
           if (docs.isEmpty) {
-            return const Center(child: Text('Belum ada data penyerahan ke konveksi.'));
+            return const Center(
+              child: Text('Belum ada data penyerahan ke konveksi.'),
+            );
           }
 
           return SingleChildScrollView(
@@ -83,16 +86,23 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                       final doc = entry.value;
                       final data = doc.data();
                       final tanggal = _formatTanggal(data['waktu']);
-                      final nomor = (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
+                      final nomor =
+                          (data['nomorPenyerahan'] ?? 'SJ-${doc.id}')
+                              .toString();
                       final konveksi = (data['konveksi'] ?? '-').toString();
-                      final nama = (data['nama_barang'] ?? data['namaBarang'] ?? '-').toString();
+                      final nama =
+                          (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                              .toString();
                       final jumlah = (data['jumlah'] ?? 0).toString();
                       final satuan = (data['satuan'] ?? 'pcs').toString();
                       final ukuran = (data['ukuran'] ?? '-').toString();
                       final keterangan = (data['keterangan'] ?? '-').toString();
 
                       return TableRow(
-                        decoration: BoxDecoration(color: index.isEven ? Colors.grey.shade50 : Colors.white),
+                        decoration: BoxDecoration(
+                          color:
+                              index.isEven ? Colors.grey.shade50 : Colors.white,
+                        ),
                         children: [
                           _cell('${index + 1}', center: true),
                           _cell(nomor),
@@ -107,19 +117,22 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             child: IconButton(
                               tooltip: 'Edit item penyerahan',
                               icon: const Icon(Icons.edit, size: 20),
-                              onPressed: () => _dialogPenyerahan(
-                                penyerahanId: doc.id,
-                                nomor: nomor,
-                                konveksi: konveksi,
-                                namaBarang: nama,
-                                jumlah: jumlah,
-                                satuan: satuan,
-                                ukuran: ukuran,
-                                keterangan: keterangan,
-                                waktuLama: data['waktu'] is Timestamp
-                                    ? (data['waktu'] as Timestamp).toDate()
-                                    : DateTime.now(),
-                              ),
+                              onPressed:
+                                  () => _dialogPenyerahan(
+                                    penyerahanId: doc.id,
+                                    nomor: nomor,
+                                    konveksi: konveksi,
+                                    namaBarang: nama,
+                                    jumlah: jumlah,
+                                    satuan: satuan,
+                                    ukuran: ukuran,
+                                    keterangan: keterangan,
+                                    waktuLama:
+                                        data['waktu'] is Timestamp
+                                            ? (data['waktu'] as Timestamp)
+                                                .toDate()
+                                            : DateTime.now(),
+                                  ),
                             ),
                           ),
                         ],
@@ -151,12 +164,26 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
 
   Widget _header(String value) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 12),
-    child: Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12), textAlign: TextAlign.center),
+    child: Text(
+      value,
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+        fontSize: 12,
+      ),
+      textAlign: TextAlign.center,
+    ),
   );
 
   Widget _cell(String value, {bool center = false}) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
-    child: Text(value, style: const TextStyle(fontSize: 12), textAlign: center ? TextAlign.center : TextAlign.left, maxLines: 2, overflow: TextOverflow.ellipsis),
+    child: Text(
+      value,
+      style: const TextStyle(fontSize: 12),
+      textAlign: center ? TextAlign.center : TextAlign.left,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    ),
   );
 
   Future<void> _dialogPenyerahan({
@@ -190,213 +217,298 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
 
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          scrollable: true,
-          title: Text(sedangEdit ? 'Edit Item Penyerahan' : 'Penyerahan Banyak Barang'),
-          content: SizedBox(
-            width: 620,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('Satu nomor penyerahan dapat memuat beberapa jenis barang. Penyerahan ini tidak mengurangi stok gudang.'),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: konveksiCtrl,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Nama konveksi'),
-                ),
-                const SizedBox(height: 12),
-                ...items.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final item = entry.value;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: Text('Barang ${index + 1}', style: const TextStyle(fontWeight: FontWeight.bold))),
-                              if (!sedangEdit && items.length > 1)
-                                IconButton(
-                                  tooltip: 'Hapus item',
-                                  onPressed: () {
-                                    setDialogState(() {
-                                      items.removeAt(index).dispose();
-                                    });
-                                  },
-                                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+      builder:
+          (dialogContext) => StatefulBuilder(
+            builder:
+                (dialogContext, setDialogState) => AlertDialog(
+                  scrollable: true,
+                  title: Text(
+                    sedangEdit
+                        ? 'Edit Item Penyerahan'
+                        : 'Penyerahan Banyak Barang',
+                  ),
+                  content: SizedBox(
+                    width: 620,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Satu nomor penyerahan dapat memuat beberapa jenis barang. Penyerahan ini tidak mengurangi stok gudang.',
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: konveksiCtrl,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(
+                            labelText: 'Nama konveksi',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ...items.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final item = entry.value;
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'Barang ${index + 1}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      if (!sedangEdit && items.length > 1)
+                                        IconButton(
+                                          tooltip: 'Hapus item',
+                                          onPressed: () {
+                                            setDialogState(() {
+                                              items.removeAt(index).dispose();
+                                            });
+                                          },
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  TextField(
+                                    controller: item.namaCtrl,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Nama barang',
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: TextField(
+                                          controller: item.jumlahCtrl,
+                                          keyboardType: TextInputType.number,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Jumlah',
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: DropdownButtonFormField<String>(
+                                          initialValue: item.satuan,
+                                          items:
+                                              daftarSatuan
+                                                  .map(
+                                                    (v) => DropdownMenuItem(
+                                                      value: v,
+                                                      child: Text(v),
+                                                    ),
+                                                  )
+                                                  .toList(),
+                                          onChanged: (v) {
+                                            if (v != null) {
+                                              setDialogState(
+                                                () => item.satuan = v,
+                                              );
+                                            }
+                                          },
+                                          decoration: const InputDecoration(
+                                            labelText: 'Satuan',
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  TextField(
+                                    controller: item.ukuranCtrl,
+                                    textCapitalization:
+                                        TextCapitalization.characters,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Ukuran',
+                                      hintText: 'Contoh: S, M, L, XL',
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  TextField(
+                                    controller: item.keteranganCtrl,
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
+                                    maxLines: 2,
+                                    decoration: const InputDecoration(
+                                      labelText:
+                                          'Keterangan / warna (opsional)',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                        if (!sedangEdit)
+                          OutlinedButton.icon(
+                            onPressed:
+                                () => setDialogState(
+                                  () => items.add(_ItemPenyerahanForm()),
                                 ),
-                            ],
+                            icon: const Icon(Icons.add),
+                            label: const Text('Tambah Barang'),
                           ),
-                          TextField(
-                            controller: item.namaCtrl,
-                            textCapitalization: TextCapitalization.words,
-                            decoration: const InputDecoration(labelText: 'Nama barang'),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: TextField(
-                                  controller: item.jumlahCtrl,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(labelText: 'Jumlah'),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Batal'),
+                    ),
+                    FilledButton(
+                      onPressed: () async {
+                        final namaKonveksi = konveksiCtrl.text.trim();
+                        if (namaKonveksi.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Nama konveksi wajib diisi.'),
+                            ),
+                          );
+                          return;
+                        }
+                        final dataItems = <Map<String, dynamic>>[];
+                        for (var i = 0; i < items.length; i++) {
+                          final item = items[i];
+                          final nama = item.namaCtrl.text.trim();
+                          final qty = int.tryParse(item.jumlahCtrl.text.trim());
+                          final size = item.ukuranCtrl.text.trim();
+                          if (nama.isEmpty ||
+                              qty == null ||
+                              qty <= 0 ||
+                              size.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Lengkapi nama, jumlah (> 0), dan ukuran pada Barang ${i + 1}.',
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  value: item.satuan,
-                                  items: daftarSatuan.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                                  onChanged: (v) {
-                                    if (v != null) setDialogState(() => item.satuan = v);
-                                  },
-                                  decoration: const InputDecoration(labelText: 'Satuan'),
-                                ),
+                            );
+                            return;
+                          }
+                          dataItems.add({
+                            'namaBarang': nama,
+                            'jumlah': qty,
+                            'satuan': item.satuan,
+                            'ukuran': size,
+                            'keterangan': item.keteranganCtrl.text.trim(),
+                          });
+                        }
+
+                        try {
+                          if (sedangEdit) {
+                            final waktuRevisi = DateTime.now();
+                            final item = dataItems.single;
+                            await FirestoreService.updatePenyerahanKonveksi(
+                              penyerahanId: penyerahanId,
+                              namaBarang: item['namaBarang'] as String,
+                              jumlah: item['jumlah'] as int,
+                              satuan: item['satuan'] as String,
+                              konveksi: namaKonveksi,
+                              ukuran: item['ukuran'] as String,
+                              keterangan: item['keterangan'] as String,
+                            );
+                            try {
+                              await cetakKuitansiRevisiKonveksi(
+                                nomor: nomor,
+                                konveksiLama: konveksi,
+                                namaBarangLama: namaBarang,
+                                jumlahLama: int.tryParse(jumlah) ?? 0,
+                                satuanLama: satuan,
+                                ukuranLama: ukuran,
+                                keteranganLama: keterangan,
+                                waktuLama: waktuLama ?? waktuRevisi,
+                                konveksiBaru: namaKonveksi,
+                                namaBarangBaru: item['namaBarang'] as String,
+                                jumlahBaru: item['jumlah'] as int,
+                                satuanBaru: item['satuan'] as String,
+                                ukuranBaru: item['ukuran'] as String,
+                                keteranganBaru: item['keterangan'] as String,
+                                waktuRevisi: waktuRevisi,
+                              );
+                            } catch (printError) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Data direvisi, tetapi PDF revisi gagal dibuka: $printError',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          } else {
+                            final waktu = DateTime.now();
+                            final nomorBaru =
+                                'SJ-${waktu.millisecondsSinceEpoch}';
+                            await FirestoreService.barangKeluarBanyak(
+                              nomorPenyerahan: nomorBaru,
+                              konveksi: namaKonveksi,
+                              items: dataItems,
+                              waktu: Timestamp.fromDate(waktu),
+                            );
+                            try {
+                              await cetakSuratJalanKonveksiBanyak(
+                                nomor: nomorBaru,
+                                konveksi: namaKonveksi,
+                                items: dataItems,
+                                waktu: waktu,
+                              );
+                            } catch (printError) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Data tersimpan, tetapi PDF surat jalan gagal dibuka: $printError',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          }
+
+                          if (!mounted || !dialogContext.mounted) return;
+                          Navigator.pop(dialogContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                sedangEdit
+                                    ? 'Item penyerahan berhasil diperbarui.'
+                                    : 'Penyerahan berhasil disimpan.',
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: item.ukuranCtrl,
-                            textCapitalization: TextCapitalization.characters,
-                            decoration: const InputDecoration(labelText: 'Ukuran', hintText: 'Contoh: S, M, L, XL'),
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: item.keteranganCtrl,
-                            textCapitalization: TextCapitalization.sentences,
-                            maxLines: 2,
-                            decoration: const InputDecoration(labelText: 'Keterangan / warna (opsional)'),
-                          ),
-                        ],
+                            ),
+                          );
+                        } catch (e) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Gagal menyimpan penyerahan: $e'),
+                            ),
+                          );
+                        }
+                      },
+                      child: Text(
+                        sedangEdit ? 'Simpan Perubahan' : 'Simpan Penyerahan',
                       ),
                     ),
-                  );
-                }),
-                if (!sedangEdit)
-                  OutlinedButton.icon(
-                    onPressed: () => setDialogState(() => items.add(_ItemPenyerahanForm())),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah Barang'),
-                  ),
-              ],
-            ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
-            FilledButton(
-              onPressed: () async {
-                final namaKonveksi = konveksiCtrl.text.trim();
-                if (namaKonveksi.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nama konveksi wajib diisi.')));
-                  return;
-                }
-                final dataItems = <Map<String, dynamic>>[];
-                for (var i = 0; i < items.length; i++) {
-                  final item = items[i];
-                  final nama = item.namaCtrl.text.trim();
-                  final qty = int.tryParse(item.jumlahCtrl.text.trim());
-                  final size = item.ukuranCtrl.text.trim();
-                  if (nama.isEmpty || qty == null || qty <= 0 || size.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Lengkapi nama, jumlah (> 0), dan ukuran pada Barang ${i + 1}.')),
-                    );
-                    return;
-                  }
-                  dataItems.add({
-                    'namaBarang': nama,
-                    'jumlah': qty,
-                    'satuan': item.satuan,
-                    'ukuran': size,
-                    'keterangan': item.keteranganCtrl.text.trim(),
-                  });
-                }
-
-                try {
-                  if (sedangEdit) {
-                    final waktuRevisi = DateTime.now();
-                    final item = dataItems.single;
-                    await FirestoreService.updatePenyerahanKonveksi(
-                      penyerahanId: penyerahanId!,
-                      namaBarang: item['namaBarang'] as String,
-                      jumlah: item['jumlah'] as int,
-                      satuan: item['satuan'] as String,
-                      konveksi: namaKonveksi,
-                      ukuran: item['ukuran'] as String,
-                      keterangan: item['keterangan'] as String,
-                    );
-                    try {
-                      await cetakKuitansiRevisiKonveksi(
-                        nomor: nomor,
-                        konveksiLama: konveksi,
-                        namaBarangLama: namaBarang,
-                        jumlahLama: int.tryParse(jumlah) ?? 0,
-                        satuanLama: satuan,
-                        ukuranLama: ukuran,
-                        keteranganLama: keterangan,
-                        waktuLama: waktuLama ?? waktuRevisi,
-                        konveksiBaru: namaKonveksi,
-                        namaBarangBaru: item['namaBarang'] as String,
-                        jumlahBaru: item['jumlah'] as int,
-                        satuanBaru: item['satuan'] as String,
-                        ukuranBaru: item['ukuran'] as String,
-                        keteranganBaru: item['keterangan'] as String,
-                        waktuRevisi: waktuRevisi,
-                      );
-                    } catch (printError) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(this.context).showSnackBar(
-                          SnackBar(content: Text('Data direvisi, tetapi PDF revisi gagal dibuka: $printError')),
-                        );
-                      }
-                    }
-                  } else {
-                    final waktu = DateTime.now();
-                    final nomorBaru = 'SJ-${waktu.millisecondsSinceEpoch}';
-                    await FirestoreService.barangKeluarBanyak(
-                      nomorPenyerahan: nomorBaru,
-                      konveksi: namaKonveksi,
-                      items: dataItems,
-                      waktu: Timestamp.fromDate(waktu),
-                    );
-                    try {
-                      await cetakSuratJalanKonveksiBanyak(
-                        nomor: nomorBaru,
-                        konveksi: namaKonveksi,
-                        items: dataItems,
-                        waktu: waktu,
-                      );
-                    } catch (printError) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(this.context).showSnackBar(
-                          SnackBar(content: Text('Data tersimpan, tetapi PDF surat jalan gagal dibuka: $printError')),
-                        );
-                      }
-                    }
-                  }
-
-                  if (!mounted || !dialogContext.mounted) return;
-                  Navigator.pop(dialogContext);
-                  ScaffoldMessenger.of(this.context).showSnackBar(
-                    SnackBar(content: Text(sedangEdit ? 'Item penyerahan berhasil diperbarui.' : 'Penyerahan berhasil disimpan.')),
-                  );
-                } catch (e) {
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Gagal menyimpan penyerahan: $e')));
-                }
-              },
-              child: Text(sedangEdit ? 'Simpan Perubahan' : 'Simpan Penyerahan'),
-            ),
-          ],
-        ),
-      ),
     );
     disposeItems();
   }

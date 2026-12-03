@@ -181,7 +181,22 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                                           jumlahDiterima: jumlahDiterima,
                                         ),
                               ),
-                            ],  Widget _buildBarangDiterimaTab() {
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBarangDiterimaTab() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirestoreService.getPenyerahanKonveksi(),
       builder: (context, snapshot) {
@@ -293,19 +308,6 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         _buildDataCell(
                           keterangan.isEmpty ? '-' : keterangan,
                         ),
-                      ],
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-_buildDataCell(keterangan, textAlign: TextAlign.center),
                       ],
                     );
                   }),
