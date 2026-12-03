@@ -65,7 +65,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: 1400,
+              width: 1500,
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300),
                 columnWidths: const {
@@ -78,6 +78,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                   6: FlexColumnWidth(1),
                   7: FlexColumnWidth(1.5),
                   8: FlexColumnWidth(2.5),
+                  9: FlexColumnWidth(1.2),
                 },
                 children: [
                   TableRow(
@@ -93,6 +94,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           'Satuan',
                           'Tanggal Ambil',
                           'Keterangan',
+                          'Aksi',
                         ].map(_buildHeaderCell).toList(),
                   ),
                   ...docs.asMap().entries.map((entry) {
@@ -171,30 +173,31 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              IconButton(
-                                tooltip:
-                                    sudahDiterima
-                                        ? 'Selesai: $jumlahDiterima $satuanBarang diterima'
-                                        : 'Terima barang',
-                                icon: Icon(
-                                  sudahDiterima
-                                      ? Icons.check_circle
-                                      : Icons.move_to_inbox_outlined,
-                                ),
-                                onPressed:
-                                    sudahDiterima
-                                        ? null
-                                        : () => _konfirmasiPenerimaan(
-                                          penyerahanId: doc.id,
-                                          namaBarang: namaBarang,
-                                          ukuran: ukuran,
-                                          konveksi: konveksi,
-                                          jumlah: jumlah,
-                                          satuanBarang: satuanBarang,
-                                          jumlahDiterima: jumlahDiterima,
-                                        ),
-                              ),
                             ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: FilledButton.icon(
+                            onPressed:
+                                sudahDiterima
+                                    ? null
+                                    : () => _konfirmasiPenerimaan(
+                                      penyerahanId: doc.id,
+                                      namaBarang: namaBarang,
+                                      ukuran: ukuran,
+                                      konveksi: konveksi,
+                                      jumlah: jumlah,
+                                      satuanBarang: satuanBarang,
+                                      jumlahDiterima: jumlahDiterima,
+                                    ),
+                            icon: Icon(
+                              sudahDiterima
+                                  ? Icons.check_circle
+                                  : Icons.move_to_inbox_outlined,
+                              size: 18,
+                            ),
+                            label: Text(sudahDiterima ? 'Selesai' : 'Terima'),
                           ),
                         ),
                       ],
