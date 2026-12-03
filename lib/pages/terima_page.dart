@@ -329,8 +329,12 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
     required String satuanBarang,
     required String jumlahDiterima,
   }) async {
+    final totalDiserahkan = int.tryParse(jumlah) ?? 0;
+    final totalDiterima = int.tryParse(jumlahDiterima) ?? 0;
+    final sisaBelumDiterima = (totalDiserahkan - totalDiterima)
+        .clamp(0, totalDiserahkan);
     final jumlahController = TextEditingController(
-      text: (int.tryParse(jumlah) ?? 0).toString(),
+      text: sisaBelumDiterima.toString(),
     );
     final warnaController = TextEditingController();
     final keteranganController = TextEditingController();
