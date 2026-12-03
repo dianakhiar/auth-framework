@@ -22,6 +22,8 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
   final passCtrl = TextEditingController();
   final confirmCtrl = TextEditingController();
   bool loading = false;
+  bool obscurePassword = true;
+  bool obscureConfirmPassword = true;
 
   @override
   void dispose() {
@@ -141,14 +143,42 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
               ),
               TextField(
                 controller: passCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
+                obscureText: obscurePassword,
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  suffixIcon: IconButton(
+                    tooltip: obscurePassword
+                        ? 'Tampilkan password'
+                        : 'Sembunyikan password',
+                    onPressed: () => setState(
+                      () => obscurePassword = !obscurePassword,
+                    ),
+                    icon: Icon(
+                      obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
+                ),
               ),
               TextField(
                 controller: confirmCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(
+                obscureText: obscureConfirmPassword,
+                decoration: InputDecoration(
                   labelText: 'Konfirmasi Password',
+                  suffixIcon: IconButton(
+                    tooltip: obscureConfirmPassword
+                        ? 'Tampilkan password'
+                        : 'Sembunyikan password',
+                    onPressed: () => setState(
+                      () => obscureConfirmPassword = !obscureConfirmPassword,
+                    ),
+                    icon: Icon(
+                      obscureConfirmPassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

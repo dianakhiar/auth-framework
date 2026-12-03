@@ -65,7 +65,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: 1250,
+              width: 1400,
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300),
                 columnWidths: const {
@@ -75,8 +75,9 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                   3: FlexColumnWidth(2),
                   4: FlexColumnWidth(1),
                   5: FlexColumnWidth(1),
-                  6: FlexColumnWidth(1.5),
-                  7: FlexColumnWidth(2.5),
+                  6: FlexColumnWidth(1),
+                  7: FlexColumnWidth(1.5),
+                  8: FlexColumnWidth(2.5),
                 },
                 children: [
                   TableRow(
@@ -88,6 +89,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           'Nama Konveksi',
                           'Nama Barang',
                           'Jumlah',
+                          'Sisa',
                           'Satuan',
                           'Tanggal Ambil',
                           'Keterangan',
@@ -101,8 +103,18 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         (data['nama_barang'] ?? data['namaBarang'] ?? '-')
                             .toString();
                     final konveksi = (data['konveksi'] ?? '-').toString();
-                    final nomorPenyerahan = (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
+                    final nomorPenyerahan =
+                        (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
                     final jumlah = (data['jumlah'] ?? 0).toString();
+                    final totalDiserahkan =
+                        data['jumlah'] is num ? (data['jumlah'] as num) : 0;
+                    final totalDiterima =
+                        data['jumlahDiterima'] is num
+                            ? (data['jumlahDiterima'] as num)
+                            : 0;
+                    final sisa = (totalDiserahkan - totalDiterima)
+                        .clamp(0, totalDiserahkan)
+                        .toString();
                     final satuanBarang = (data['satuan'] ?? 'pcs').toString();
                     final ukuran = (data['ukuran'] ?? '-').toString();
                     final sudahDiterima =
@@ -135,6 +147,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         _buildDataCell(konveksi),
                         _buildDataCell(namaBarang),
                         _buildDataCell(jumlah, textAlign: TextAlign.center),
+                        _buildDataCell(sisa, textAlign: TextAlign.center),
                         _buildDataCell(
                           satuanBarang,
                           textAlign: TextAlign.center,
@@ -231,7 +244,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: 1350,
+              width: 1550,
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300),
                 columnWidths: const {
@@ -244,6 +257,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                   6: FlexColumnWidth(1),
                   7: FlexColumnWidth(1.4),
                   8: FlexColumnWidth(2),
+                  9: FlexColumnWidth(2),
                 },
                 children: [
                   TableRow(
@@ -257,7 +271,8 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                       'Diserahkan',
                       'Diterima',
                       'Satuan',
-                      'Keterangan',
+                      'Keterangan Penyerahan',
+                      'Keterangan Penerimaan',
                     ].map(_buildHeaderCell).toList(),
                   ),
                   ...docs.asMap().entries.map((entry) {
@@ -281,8 +296,10 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                     final tanggal = waktu is Timestamp
                         ? DateFormat('dd-MM-yyyy HH:mm').format(waktu.toDate())
                         : '-';
-                    final keterangan =
+                    final keteranganPenyerahan =
                         (data['keterangan'] ?? '').toString();
+                    final keteranganPenerimaan =
+                        (data['keteranganPenerimaan'] ?? '').toString();
 
                     return TableRow(
                       decoration: BoxDecoration(
@@ -306,7 +323,14 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         ),
                         _buildDataCell(satuan, textAlign: TextAlign.center),
                         _buildDataCell(
-                          keterangan.isEmpty ? '-' : keterangan,
+                          keteranganPenyerahan.isEmpty
+                              ? '-'
+                              : keteranganPenyerahan,
+                        ),
+                        _buildDataCell(
+                          keteranganPenerimaan.isEmpty
+                              ? '-'
+                              : keteranganPenerimaan,
                         ),
                       ],
                     );

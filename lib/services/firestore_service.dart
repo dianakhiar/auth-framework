@@ -401,7 +401,7 @@ class FirestoreService {
           (currentHandover['jumlahDiterima'] as num? ?? 0) + jumlahDiterima;
       tx.update(penyerahanRef, {
         'status': selesai ? 'selesai' : 'menunggu',
-        'keterangan': keterangan.trim(),
+        'keteranganPenerimaan': keterangan.trim(),
         if (selesai) 'diterimaAt': Timestamp.fromDate(waktu),
         'lastDiterimaAt': Timestamp.fromDate(waktu),
         'jumlahDiterima': totalDiterima,

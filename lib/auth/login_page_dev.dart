@@ -16,6 +16,7 @@ class _DevLoginPageState extends State<DevLoginPage> {
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
   bool loading = false;
+  bool obscurePassword = true;
 
   @override
   void dispose() {
@@ -106,10 +107,23 @@ class _DevLoginPageState extends State<DevLoginPage> {
                     // PASSWORD
                     TextField(
                       controller: passCtrl,
-                      obscureText: true,
-                      decoration: const InputDecoration(
+                      obscureText: obscurePassword,
+                      decoration: InputDecoration(
                         labelText: 'Password',
                         prefixIcon: Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          tooltip: obscurePassword
+                              ? 'Tampilkan password'
+                              : 'Sembunyikan password',
+                          onPressed: () => setState(
+                            () => obscurePassword = !obscurePassword,
+                          ),
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
                       ),
                     ),
 
