@@ -352,7 +352,7 @@ Future<void> cetakSuratJalanKonveksiBanyak({
       ),
       pw.SizedBox(height: 10),
       _baris('Total jenis/item', items.length.toString()),
-      pw.Spacer(),
+      pw.SizedBox(height: 45),
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
         crossAxisAlignment: pw.CrossAxisAlignment.start,
