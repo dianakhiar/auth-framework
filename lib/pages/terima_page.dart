@@ -338,7 +338,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
     );
     final warnaController = TextEditingController();
     final keteranganController = TextEditingController();
-    var tandaiSelesai = true;
+    var tandaiSelesai = false;
 
     try {
       final penerimaan = await showDialog<
