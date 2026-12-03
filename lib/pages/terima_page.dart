@@ -60,17 +60,18 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: 1100,
+              width: 1250,
               child: Table(
                 border: TableBorder.all(color: Colors.grey.shade300),
                 columnWidths: const {
                   0: FlexColumnWidth(0.7),
-                  1: FlexColumnWidth(2),
-                  2: FlexColumnWidth(2),
-                  3: FlexColumnWidth(1),
+                  1: FlexColumnWidth(1.6),
+                  2: FlexColumnWidth(1.8),
+                  3: FlexColumnWidth(2),
                   4: FlexColumnWidth(1),
-                  5: FlexColumnWidth(1.5),
-                  6: FlexColumnWidth(2.5),
+                  5: FlexColumnWidth(1),
+                  6: FlexColumnWidth(1.5),
+                  7: FlexColumnWidth(2.5),
                 },
                 children: [
                   TableRow(
@@ -78,6 +79,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                     children:
                         [
                           'No',
+                          'Nomor Penyerahan',
                           'Nama Konveksi',
                           'Nama Barang',
                           'Jumlah',
@@ -94,6 +96,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                         (data['nama_barang'] ?? data['namaBarang'] ?? '-')
                             .toString();
                     final konveksi = (data['konveksi'] ?? '-').toString();
+                    final nomorPenyerahan = (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
                     final jumlah = (data['jumlah'] ?? 0).toString();
                     final satuanBarang = (data['satuan'] ?? 'pcs').toString();
                     final ukuran = (data['ukuran'] ?? '-').toString();
@@ -123,6 +126,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                           '${index + 1}',
                           textAlign: TextAlign.center,
                         ),
+                        _buildDataCell(nomorPenyerahan),
                         _buildDataCell(konveksi),
                         _buildDataCell(namaBarang),
                         _buildDataCell(jumlah, textAlign: TextAlign.center),
