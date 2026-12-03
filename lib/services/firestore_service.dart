@@ -307,6 +307,12 @@ class FirestoreService {
           currentHandover['status'] == 'diterima') {
         throw Exception('Penyerahan ini sudah dicatat sebagai diterima');
       }
+      final totalDiserahkan = currentHandover['jumlah'];
+      final totalSebelumnya = (currentHandover['jumlahDiterima'] as num?) ?? 0;
+      if (totalDiserahkan is! num ||
+          totalSebelumnya + jumlahDiterima > totalDiserahkan) {
+        throw Exception('Jumlah diterima melebihi sisa barang yang diserahkan.');
+      }
 
       final variantSnapshots = <DocumentSnapshot<Map<String, dynamic>>>[];
       for (final variant in matchingVariants) {
