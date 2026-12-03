@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +15,16 @@ class BarangMasukPage extends StatefulWidget {
 }
 
 class _BarangMasukPageState extends State<BarangMasukPage> {
+  final _hasilKonveksiScrollController = ScrollController();
+  final _barangDiterimaScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _hasilKonveksiScrollController.dispose();
+    _barangDiterimaScrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -24,7 +36,9 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
             tabs: [Tab(text: 'Hasil Konveksi'), Tab(text: 'Barang Diterima')],
           ),
         ),
-        body: TabBarView(children: [_buildPenyerahanTab(), _buildBarangDiterimaTab()]),
+        body: TabBarView(
+          children: [_buildPenyerahanTab(), _buildBarangDiterimaTab()],
+        ),
       ),
     );
   }
@@ -46,12 +60,13 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final docs = (snapshot.data?.docs ?? []).where((doc) {
-          final data = doc.data();
-          return data['status'] != 'selesai' &&
-              data['status'] != 'diterima' &&
-              data['diterimaAt'] is! Timestamp;
-        }).toList();
+        final docs =
+            (snapshot.data?.docs ?? []).where((doc) {
+              final data = doc.data();
+              return data['status'] != 'selesai' &&
+                  data['status'] != 'diterima' &&
+                  data['diterimaAt'] is! Timestamp;
+            }).toList();
         if (docs.isEmpty) {
           return const Center(
             child: Text(
@@ -62,148 +77,173 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(12),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: 1500,
-              child: Table(
-                border: TableBorder.all(color: Colors.grey.shade300),
-                columnWidths: const {
-                  0: FlexColumnWidth(0.7),
-                  1: FlexColumnWidth(1.6),
-                  2: FlexColumnWidth(1.8),
-                  3: FlexColumnWidth(2),
-                  4: FlexColumnWidth(1),
-                  5: FlexColumnWidth(1),
-                  6: FlexColumnWidth(1),
-                  7: FlexColumnWidth(1.5),
-                  8: FlexColumnWidth(2.5),
-                  9: FlexColumnWidth(1.2),
+          child: Scrollbar(
+            controller: _hasilKonveksiScrollController,
+            thumbVisibility: true,
+            interactive: true,
+            scrollbarOrientation: ScrollbarOrientation.bottom,
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.stylus,
+                  PointerDeviceKind.invertedStylus,
                 },
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(color: Colors.blue.shade700),
-                    children:
-                        [
-                          'No',
-                          'Nomor Penyerahan',
-                          'Nama Konveksi',
-                          'Nama Barang',
-                          'Jumlah',
-                          'Sisa',
-                          'Satuan',
-                          'Tanggal Ambil',
-                          'Keterangan',
-                          'Aksi',
-                        ].map(_buildHeaderCell).toList(),
-                  ),
-                  ...docs.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final doc = entry.value;
-                    final data = doc.data();
-                    final namaBarang =
-                        (data['nama_barang'] ?? data['namaBarang'] ?? '-')
-                            .toString();
-                    final konveksi = (data['konveksi'] ?? '-').toString();
-                    final nomorPenyerahan =
-                        (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
-                    final jumlah = (data['jumlah'] ?? 0).toString();
-                    final totalDiserahkan =
-                        data['jumlah'] is num ? (data['jumlah'] as num) : 0;
-                    final totalDiterima =
-                        data['jumlahDiterima'] is num
-                            ? (data['jumlahDiterima'] as num)
-                            : 0;
-                    final sisa = (totalDiserahkan - totalDiterima)
-                        .clamp(0, totalDiserahkan)
-                        .toString();
-                    final satuanBarang = (data['satuan'] ?? 'pcs').toString();
-                    final ukuran = (data['ukuran'] ?? '-').toString();
-                    final sudahDiterima =
-                        data['status'] == 'selesai' ||
-                        data['status'] == 'diterima' ||
-                        data['diterimaAt'] is Timestamp;
-                    final jumlahDiterima =
-                        (data['jumlahDiterima'] ?? 0).toString();
-                    final waktuAmbil =
-                        data['lastDiterimaAt'] ?? data['diterimaAt'];
-                    final tanggalAmbil =
-                        waktuAmbil is Timestamp
-                            ? DateFormat(
-                              'dd-MM-yyyy',
-                            ).format(waktuAmbil.toDate())
-                            : '-';
-                    final keterangan = (data['keterangan'] ?? '').toString();
-
-                    return TableRow(
-                      decoration: BoxDecoration(
-                        color:
-                            index.isEven ? Colors.grey.shade50 : Colors.white,
+              ),
+              child: SingleChildScrollView(
+                controller: _hasilKonveksiScrollController,
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: 1500,
+                  child: Table(
+                    border: TableBorder.all(color: Colors.grey.shade300),
+                    columnWidths: const {
+                      0: FlexColumnWidth(0.5),
+                      1: FlexColumnWidth(1.1),
+                      2: FlexColumnWidth(1.1),
+                      3: FlexColumnWidth(1.5),
+                      4: FlexColumnWidth(1),
+                      5: FlexColumnWidth(1),
+                      6: FlexColumnWidth(1),
+                      7: FlexColumnWidth(1.2),
+                      8: FlexColumnWidth(2.5),
+                      9: FlexColumnWidth(1),
+                    },
+                    children: [
+                      TableRow(
+                        decoration: BoxDecoration(color: Colors.blue.shade700),
+                        children:
+                            [
+                              'No',
+                              'Nomor Penyerahan',
+                              'Nama Konveksi',
+                              'Nama Barang',
+                              'Jumlah',
+                              'Sisa',
+                              'Satuan',
+                              'Tanggal Ambil',
+                              'Keterangan',
+                              'Aksi',
+                            ].map(_buildHeaderCell).toList(),
                       ),
-                      children: [
-                        _buildDataCell(
-                          '${index + 1}',
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(nomorPenyerahan),
-                        _buildDataCell(konveksi),
-                        _buildDataCell(namaBarang),
-                        _buildDataCell(jumlah, textAlign: TextAlign.center),
-                        _buildDataCell(sisa, textAlign: TextAlign.center),
-                        _buildDataCell(
-                          satuanBarang,
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(
-                          tanggalAmbil,
-                          textAlign: TextAlign.center,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
+                      ...docs.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final doc = entry.value;
+                        final data = doc.data();
+                        final namaBarang =
+                            (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                                .toString();
+                        final konveksi = (data['konveksi'] ?? '-').toString();
+                        final nomorPenyerahan =
+                            (data['nomorPenyerahan'] ?? 'SJ-${doc.id}')
+                                .toString();
+                        final jumlah = (data['jumlah'] ?? 0).toString();
+                        final totalDiserahkan =
+                            data['jumlah'] is num ? (data['jumlah'] as num) : 0;
+                        final totalDiterima =
+                            data['jumlahDiterima'] is num
+                                ? (data['jumlahDiterima'] as num)
+                                : 0;
+                        final sisa =
+                            (totalDiserahkan - totalDiterima)
+                                .clamp(0, totalDiserahkan)
+                                .toString();
+                        final satuanBarang =
+                            (data['satuan'] ?? 'pcs').toString();
+                        final ukuran = (data['ukuran'] ?? '-').toString();
+                        final sudahDiterima =
+                            data['status'] == 'selesai' ||
+                            data['status'] == 'diterima' ||
+                            data['diterimaAt'] is Timestamp;
+                        final jumlahDiterima =
+                            (data['jumlahDiterima'] ?? 0).toString();
+                        final waktuAmbil =
+                            data['lastDiterimaAt'] ?? data['diterimaAt'];
+                        final tanggalAmbil =
+                            waktuAmbil is Timestamp
+                                ? DateFormat(
+                                  'dd-MM-yyyy',
+                                ).format(waktuAmbil.toDate())
+                                : '-';
+                        final keterangan =
+                            (data['keterangan'] ?? '').toString();
+
+                        return TableRow(
+                          decoration: BoxDecoration(
+                            color:
+                                index.isEven
+                                    ? Colors.grey.shade50
+                                    : Colors.white,
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  keterangan.isEmpty ? '-' : keterangan,
-                                  style: const TextStyle(fontSize: 12),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                          children: [
+                            _buildDataCell(
+                              '${index + 1}',
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(nomorPenyerahan),
+                            _buildDataCell(konveksi),
+                            _buildDataCell(namaBarang),
+                            _buildDataCell(jumlah, textAlign: TextAlign.center),
+                            _buildDataCell(sisa, textAlign: TextAlign.center),
+                            _buildDataCell(
+                              satuanBarang,
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(
+                              tanggalAmbil,
+                              textAlign: TextAlign.center,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 4,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      keterangan.isEmpty ? '-' : keterangan,
+                                      style: const TextStyle(fontSize: 12),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: FilledButton.icon(
+                                onPressed:
+                                    sudahDiterima
+                                        ? null
+                                        : () => _konfirmasiPenerimaan(
+                                          penyerahanId: doc.id,
+                                          namaBarang: namaBarang,
+                                          ukuran: ukuran,
+                                          konveksi: konveksi,
+                                          jumlah: jumlah,
+                                          satuanBarang: satuanBarang,
+                                          jumlahDiterima: jumlahDiterima,
+                                        ),
+                                icon: Icon(
+                                  sudahDiterima
+                                      ? Icons.check_circle
+                                      : Icons.move_to_inbox_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  sudahDiterima ? 'Selesai' : 'Terima',
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: FilledButton.icon(
-                            onPressed:
-                                sudahDiterima
-                                    ? null
-                                    : () => _konfirmasiPenerimaan(
-                                      penyerahanId: doc.id,
-                                      namaBarang: namaBarang,
-                                      ukuran: ukuran,
-                                      konveksi: konveksi,
-                                      jumlah: jumlah,
-                                      satuanBarang: satuanBarang,
-                                      jumlahDiterima: jumlahDiterima,
-                                    ),
-                            icon: Icon(
-                              sudahDiterima
-                                  ? Icons.check_circle
-                                  : Icons.move_to_inbox_outlined,
-                              size: 18,
                             ),
-                            label: Text(sudahDiterima ? 'Selesai' : 'Terima'),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
-                ],
+                          ],
+                        );
+                      }),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -229,12 +269,13 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final docs = (snapshot.data?.docs ?? []).where((doc) {
-          final data = doc.data();
-          return data['status'] == 'selesai' ||
-              data['status'] == 'diterima' ||
-              data['diterimaAt'] is Timestamp;
-        }).toList();
+        final docs =
+            (snapshot.data?.docs ?? []).where((doc) {
+              final data = doc.data();
+              return data['status'] == 'selesai' ||
+                  data['status'] == 'diterima' ||
+                  data['diterimaAt'] is Timestamp;
+            }).toList();
 
         if (docs.isEmpty) {
           return const Center(
@@ -244,101 +285,127 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(12),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: 1550,
-              child: Table(
-                border: TableBorder.all(color: Colors.grey.shade300),
-                columnWidths: const {
-                  0: FlexColumnWidth(0.6),
-                  1: FlexColumnWidth(1.5),
-                  2: FlexColumnWidth(1.6),
-                  3: FlexColumnWidth(1.8),
-                  4: FlexColumnWidth(1.8),
-                  5: FlexColumnWidth(1),
-                  6: FlexColumnWidth(1),
-                  7: FlexColumnWidth(1.4),
-                  8: FlexColumnWidth(2),
-                  9: FlexColumnWidth(2),
+          child: Scrollbar(
+            controller: _barangDiterimaScrollController,
+            thumbVisibility: true,
+            interactive: true,
+            scrollbarOrientation: ScrollbarOrientation.bottom,
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.stylus,
+                  PointerDeviceKind.invertedStylus,
                 },
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(color: Colors.green.shade700),
+              ),
+              child: SingleChildScrollView(
+                controller: _barangDiterimaScrollController,
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: 1550,
+                  child: Table(
+                    border: TableBorder.all(color: Colors.grey.shade300),
+                    columnWidths: const {
+                      0: FlexColumnWidth(0.6),
+                      1: FlexColumnWidth(1.6),
+                      2: FlexColumnWidth(1.5),
+                      3: FlexColumnWidth(1.5),
+                      4: FlexColumnWidth(1.5),
+                      5: FlexColumnWidth(1),
+                      6: FlexColumnWidth(1),
+                      7: FlexColumnWidth(1),
+                      8: FlexColumnWidth(2),
+                      9: FlexColumnWidth(2),
+                    },
                     children: [
-                      'No',
-                      'Nomor Penyerahan',
-                      'Nama Konveksi',
-                      'Nama Barang',
-                      'Tanggal Ambil / Terima',
-                      'Diserahkan',
-                      'Diterima',
-                      'Satuan',
-                      'Keterangan Penyerahan',
-                      'Keterangan Penerimaan',
-                    ].map(_buildHeaderCell).toList(),
-                  ),
-                  ...docs.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final doc = entry.value;
-                    final data = doc.data();
-                    final namaBarang =
-                        (data['nama_barang'] ?? data['namaBarang'] ?? '-')
-                            .toString();
-                    final konveksi = (data['konveksi'] ?? '-').toString();
-                    final nomor =
-                        (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
-                    final jumlah = (data['jumlah'] ?? 0).toString();
-                    final jumlahDiterima =
-                        (data['jumlahDiterima'] ?? 0).toString();
-                    final satuan = (data['satuan'] ?? 'pcs').toString();
-                    final waktu =
-                        data['lastDiterimaAt'] ??
-                        data['diterimaAt'] ??
-                        data['waktu'];
-                    final tanggal = waktu is Timestamp
-                        ? DateFormat('dd-MM-yyyy HH:mm').format(waktu.toDate())
-                        : '-';
-                    final keteranganPenyerahan =
-                        (data['keterangan'] ?? '').toString();
-                    final keteranganPenerimaan =
-                        (data['keteranganPenerimaan'] ?? '').toString();
-
-                    return TableRow(
-                      decoration: BoxDecoration(
-                        color: index.isEven
-                            ? Colors.grey.shade50
-                            : Colors.white,
+                      TableRow(
+                        decoration: BoxDecoration(color: Colors.green.shade700),
+                        children:
+                            [
+                              'No',
+                              'Nomor Penyerahan',
+                              'Nama Konveksi',
+                              'Nama Barang',
+                              'Tanggal Ambil / Terima',
+                              'Diserahkan',
+                              'Diterima',
+                              'Satuan',
+                              'Keterangan Penyerahan',
+                              'Keterangan Penerimaan',
+                            ].map(_buildHeaderCell).toList(),
                       ),
-                      children: [
-                        _buildDataCell(
-                          '${index + 1}',
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(nomor),
-                        _buildDataCell(konveksi),
-                        _buildDataCell(namaBarang),
-                        _buildDataCell(tanggal, textAlign: TextAlign.center),
-                        _buildDataCell(jumlah, textAlign: TextAlign.center),
-                        _buildDataCell(
-                          jumlahDiterima,
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(satuan, textAlign: TextAlign.center),
-                        _buildDataCell(
-                          keteranganPenyerahan.isEmpty
-                              ? '-'
-                              : keteranganPenyerahan,
-                        ),
-                        _buildDataCell(
-                          keteranganPenerimaan.isEmpty
-                              ? '-'
-                              : keteranganPenerimaan,
-                        ),
-                      ],
-                    );
-                  }),
-                ],
+                      ...docs.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final doc = entry.value;
+                        final data = doc.data();
+                        final namaBarang =
+                            (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                                .toString();
+                        final konveksi = (data['konveksi'] ?? '-').toString();
+                        final nomor =
+                            (data['nomorPenyerahan'] ?? 'SJ-${doc.id}')
+                                .toString();
+                        final jumlah = (data['jumlah'] ?? 0).toString();
+                        final jumlahDiterima =
+                            (data['jumlahDiterima'] ?? 0).toString();
+                        final satuan = (data['satuan'] ?? 'pcs').toString();
+                        final waktu =
+                            data['lastDiterimaAt'] ??
+                            data['diterimaAt'] ??
+                            data['waktu'];
+                        final tanggal =
+                            waktu is Timestamp
+                                ? DateFormat(
+                                  'dd-MM-yyyy HH:mm',
+                                ).format(waktu.toDate())
+                                : '-';
+                        final keteranganPenyerahan =
+                            (data['keterangan'] ?? '').toString();
+                        final keteranganPenerimaan =
+                            (data['keteranganPenerimaan'] ?? '').toString();
+
+                        return TableRow(
+                          decoration: BoxDecoration(
+                            color:
+                                index.isEven
+                                    ? Colors.grey.shade50
+                                    : Colors.white,
+                          ),
+                          children: [
+                            _buildDataCell(
+                              '${index + 1}',
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(nomor),
+                            _buildDataCell(konveksi),
+                            _buildDataCell(namaBarang),
+                            _buildDataCell(
+                              tanggal,
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(jumlah, textAlign: TextAlign.center),
+                            _buildDataCell(
+                              jumlahDiterima,
+                              textAlign: TextAlign.center,
+                            ),
+                            _buildDataCell(satuan, textAlign: TextAlign.center),
+                            _buildDataCell(
+                              keteranganPenyerahan.isEmpty
+                                  ? '-'
+                                  : keteranganPenyerahan,
+                            ),
+                            _buildDataCell(
+                              keteranganPenerimaan.isEmpty
+                                  ? '-'
+                                  : keteranganPenerimaan,
+                            ),
+                          ],
+                        );
+                      }),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -386,8 +453,10 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
   }) async {
     final totalDiserahkan = int.tryParse(jumlah) ?? 0;
     final totalDiterima = int.tryParse(jumlahDiterima) ?? 0;
-    final sisaBelumDiterima = (totalDiserahkan - totalDiterima)
-        .clamp(0, totalDiserahkan);
+    final sisaBelumDiterima = (totalDiserahkan - totalDiterima).clamp(
+      0,
+      totalDiserahkan,
+    );
     final jumlahController = TextEditingController(
       text: sisaBelumDiterima.toString(),
     );
@@ -530,7 +599,11 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       } catch (printError) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Penerimaan tersimpan, tetapi PDF surat terima gagal dibuka: $printError')),
+            SnackBar(
+              content: Text(
+                'Penerimaan tersimpan, tetapi PDF surat terima gagal dibuka: $printError',
+              ),
+            ),
           );
         }
       }
