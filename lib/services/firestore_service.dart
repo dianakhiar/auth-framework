@@ -646,6 +646,56 @@ class FirestoreService {
     });
   }
 
+  /// Membuat satu nomor penyerahan yang berisi beberapa item.
+  /// Setiap item tetap menjadi dokumen terpisah agar penerimaan hasil konveksi
+  /// dapat dicatat per item dengan alur lama yang sudah digunakan.
+  static Future<void> barangKeluarBanyak({
+    required String nomorPenyerahan,
+    required String konveksi,
+    required List<Map<String, dynamic>> items,
+    required Timestamp waktu,
+  }) async {
+    if (konveksi.trim().isEmpty) {
+      throw ArgumentError.value(konveksi, 'konveksi', 'Tidak boleh kosong');
+    }
+    if (items.isEmpty) {
+      throw ArgumentError.value(items, 'items', 'Minimal satu barang harus diisi');
+    }
+
+    final collection = FirestoreHelper.collection('barang_keluar');
+    final groupRef = collection.doc();
+    final batch = FirebaseFirestore.instance.batch();
+    final user = FirebaseAuth.instance.currentUser?.email ?? 'unknown';
+
+    for (final item in items) {
+      final namaBarang = (item['namaBarang'] ?? '').toString().trim();
+      final jumlah = item['jumlah'];
+      final satuan = (item['satuan'] ?? 'pcs').toString();
+      final ukuran = (item['ukuran'] ?? '').toString().trim();
+      if (namaBarang.isEmpty || jumlah is! int || jumlah <= 0 || ukuran.isEmpty) {
+        throw ArgumentError('Setiap barang wajib memiliki nama, jumlah lebih dari 0, dan ukuran.');
+      }
+
+      final itemRef = collection.doc();
+      batch.set(itemRef, {
+        'grupPenyerahanId': groupRef.id,
+        'nomorPenyerahan': nomorPenyerahan,
+        'nama_barang': namaBarang,
+        'jumlah': jumlah,
+        'satuan': satuan,
+        'konveksi': konveksi.trim(),
+        'ukuran': ukuran,
+        'keterangan': (item['keterangan'] ?? '').toString().trim(),
+        'user': user,
+        'status': 'menunggu',
+        'jumlahDiterima': 0,
+        'waktu': waktu,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+
   /// ================= BARANG KELUAR =================
   /// Mencatat penyerahan barang ke konveksi tanpa mengubah stok gudang.
   static Future<void> barangKeluar({
