@@ -24,7 +24,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
             tabs: [Tab(text: 'Hasil Konveksi'), Tab(text: 'Barang Diterima')],
           ),
         ),
-        body: TabBarView(children: [_buildPenyerahanTab(), _buildStokTab()]),
+        body: TabBarView(children: [_buildPenyerahanTab(), _buildBarangDiterimaTab()]),
       ),
     );
   }
@@ -46,7 +46,12 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final docs = snapshot.data?.docs ?? [];
+        final docs = (snapshot.data?.docs ?? []).where((doc) {
+          final data = doc.data();
+          return data['status'] != 'selesai' &&
+              data['status'] != 'diterima' &&
+              data['diterimaAt'] is! Timestamp;
+        }).toList();
         if (docs.isEmpty) {
           return const Center(
             child: Text(
@@ -176,8 +181,117 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
                                           jumlahDiterima: jumlahDiterima,
                                         ),
                               ),
-                            ],
-                          ),
+                            ],  Widget _buildBarangDiterimaTab() {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirestoreService.getPenyerahanKonveksi(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Gagal memuat barang diterima:\n${snapshot.error}'),
+            ),
+          );
+        }
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = (snapshot.data?.docs ?? []).where((doc) {
+          final data = doc.data();
+          return data['status'] == 'selesai' ||
+              data['status'] == 'diterima' ||
+              data['diterimaAt'] is Timestamp;
+        }).toList();
+
+        if (docs.isEmpty) {
+          return const Center(
+            child: Text('Belum ada penyerahan yang ditandai selesai.'),
+          );
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: 1350,
+              child: Table(
+                border: TableBorder.all(color: Colors.grey.shade300),
+                columnWidths: const {
+                  0: FlexColumnWidth(0.6),
+                  1: FlexColumnWidth(1.5),
+                  2: FlexColumnWidth(1.6),
+                  3: FlexColumnWidth(1.8),
+                  4: FlexColumnWidth(1.8),
+                  5: FlexColumnWidth(1),
+                  6: FlexColumnWidth(1),
+                  7: FlexColumnWidth(1.4),
+                  8: FlexColumnWidth(2),
+                },
+                children: [
+                  TableRow(
+                    decoration: BoxDecoration(color: Colors.green.shade700),
+                    children: [
+                      'No',
+                      'Nomor Penyerahan',
+                      'Nama Konveksi',
+                      'Nama Barang',
+                      'Tanggal Ambil / Terima',
+                      'Diserahkan',
+                      'Diterima',
+                      'Satuan',
+                      'Keterangan',
+                    ].map(_buildHeaderCell).toList(),
+                  ),
+                  ...docs.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final doc = entry.value;
+                    final data = doc.data();
+                    final namaBarang =
+                        (data['nama_barang'] ?? data['namaBarang'] ?? '-')
+                            .toString();
+                    final konveksi = (data['konveksi'] ?? '-').toString();
+                    final nomor =
+                        (data['nomorPenyerahan'] ?? 'SJ-${doc.id}').toString();
+                    final jumlah = (data['jumlah'] ?? 0).toString();
+                    final jumlahDiterima =
+                        (data['jumlahDiterima'] ?? 0).toString();
+                    final satuan = (data['satuan'] ?? 'pcs').toString();
+                    final waktu =
+                        data['lastDiterimaAt'] ??
+                        data['diterimaAt'] ??
+                        data['waktu'];
+                    final tanggal = waktu is Timestamp
+                        ? DateFormat('dd-MM-yyyy HH:mm').format(waktu.toDate())
+                        : '-';
+                    final keterangan =
+                        (data['keterangan'] ?? '').toString();
+
+                    return TableRow(
+                      decoration: BoxDecoration(
+                        color: index.isEven
+                            ? Colors.grey.shade50
+                            : Colors.white,
+                      ),
+                      children: [
+                        _buildDataCell(
+                          '${index + 1}',
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(nomor),
+                        _buildDataCell(konveksi),
+                        _buildDataCell(namaBarang),
+                        _buildDataCell(tanggal, textAlign: TextAlign.center),
+                        _buildDataCell(jumlah, textAlign: TextAlign.center),
+                        _buildDataCell(
+                          jumlahDiterima,
+                          textAlign: TextAlign.center,
+                        ),
+                        _buildDataCell(satuan, textAlign: TextAlign.center),
+                        _buildDataCell(
+                          keterangan.isEmpty ? '-' : keterangan,
                         ),
                       ],
                     );
@@ -191,95 +305,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
     );
   }
 
-  Widget _buildStokTab() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirestoreService.getBarang(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text('Gagal memuat data barang:\n${snapshot.error}'),
-            ),
-          );
-        }
-
-        if (snapshot.connectionState == ConnectionState.waiting &&
-            !snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final docs = snapshot.data?.docs ?? [];
-
-        if (docs.isEmpty) {
-          return const Center(child: Text('Belum ada data barang.'));
-        }
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(12),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: 1100,
-              child: Table(
-                border: TableBorder.all(color: Colors.grey.shade300, width: 1),
-                columnWidths: const {
-                  0: FlexColumnWidth(0.7),
-                  1: FlexColumnWidth(1.7),
-                  2: FlexColumnWidth(2),
-                  3: FlexColumnWidth(1),
-                  4: FlexColumnWidth(1),
-                  5: FlexColumnWidth(1.2),
-                  6: FlexColumnWidth(1.2),
-                  7: FlexColumnWidth(2),
-                },
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(color: Colors.blue.shade700),
-                    children: [
-                      _buildHeaderCell('No'),
-                      _buildHeaderCell('Nama'),
-                      _buildHeaderCell('Nama Barang'),
-                      _buildHeaderCell('Jumlah'),
-                      _buildHeaderCell('Satuan'),
-                      _buildHeaderCell('Warna'),
-                      _buildHeaderCell('Ukuran'),
-                      _buildHeaderCell('Keterangan'),
-                    ],
-                  ),
-                  ...docs.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final data = entry.value.data();
-
-                    // 'nama' adalah nama orang; 'nama_barang' adalah nama produk.
-                    final namaOrang = (data['nama'] ?? '-').toString();
-                    final namaBarang = (data['nama_barang'] ?? '-').toString();
-                    final stok = (data['stok'] ?? 0).toString();
-                    final satuanBarang = (data['satuan'] ?? 'pcs').toString();
-                    final warna = (data['warna'] ?? '-').toString();
-                    final ukuran = (data['ukuran'] ?? '-').toString();
-                    final keterangan = (data['keterangan'] ?? '-').toString();
-
-                    return TableRow(
-                      decoration: BoxDecoration(
-                        color:
-                            index.isEven ? Colors.grey.shade50 : Colors.white,
-                      ),
-                      children: [
-                        _buildDataCell(
-                          '${index + 1}',
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(namaOrang),
-                        _buildDataCell(namaBarang),
-                        _buildDataCell(stok, textAlign: TextAlign.center),
-                        _buildDataCell(
-                          satuanBarang,
-                          textAlign: TextAlign.center,
-                        ),
-                        _buildDataCell(warna, textAlign: TextAlign.center),
-                        _buildDataCell(ukuran, textAlign: TextAlign.center),
-                        _buildDataCell(keterangan, textAlign: TextAlign.center),
+_buildDataCell(keterangan, textAlign: TextAlign.center),
                       ],
                     );
                   }),
