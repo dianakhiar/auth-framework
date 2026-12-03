@@ -420,6 +420,7 @@ class FirestoreService {
         .collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
         .where('waktu', isLessThanOrEqualTo: Timestamp.fromDate(end))
+        .orderBy('waktu', descending: true)
         .snapshots();
   }
 
@@ -435,6 +436,7 @@ class FirestoreService {
         .collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: start)
         .where('waktu', isLessThanOrEqualTo: end)
+        .orderBy('waktu', descending: true)
         .snapshots();
   }
 
