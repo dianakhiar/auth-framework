@@ -26,7 +26,7 @@ class LaporanService {
         .collection('barang_masuk')
         .where('waktu', isGreaterThanOrEqualTo: startTs)
         .where('waktu', isLessThanOrEqualTo: endTs)
-        .orderBy('waktu')
+        .orderBy('waktu', descending: true)
         .get();
 
     for (final doc in snapMasuk.docs) {
@@ -70,7 +70,7 @@ class LaporanService {
       }
     }
 
-    result.sort((a, b) => (a['waktu'] as DateTime).compareTo(b['waktu'] as DateTime));
+    result.sort((a, b) => (b['waktu'] as DateTime).compareTo(a['waktu'] as DateTime));
     return result;
   }
 
