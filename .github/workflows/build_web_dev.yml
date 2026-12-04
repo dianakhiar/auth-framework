@@ -32,6 +32,6 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.SECRET_AUTH }}
-          projectId: gudang-la
+          firebaseServiceAccount: ${{ secrets.SECRET_DEV }}
+          projectId: gudang
           channelId: live
