@@ -21,8 +21,8 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get
 
-      - name: Build Debug APK (dev flavor)
-        run: flutter build apk --flavor dev --debug
+      - name: Build APK
+        run: flutter build apk -t lib/main.dart
 
       - name: List APK output (debug)
         run: ls -R build/app/outputs/flutter-apk
@@ -30,5 +30,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-dev-debug
-          path: build/app/outputs/flutter-apk/app-dev-debug.apk
+          name: app-gudang-konveksi
+          path: build/app/outputs/flutter-apk/app-gudang-konveksi.apk
