@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/auth_service.dart';
@@ -18,6 +19,23 @@ class _LoginPageState extends State<LoginPage> {
   bool loading = false;
   bool sendingReset = false;
   bool obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedEmail();
+  }
+
+  Future<void> _loadSavedEmail() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedEmail = prefs.getString('last_login_email');
+      if (!mounted || emailCtrl.text.isNotEmpty || savedEmail == null) return;
+      emailCtrl.text = savedEmail;
+    } catch (_) {
+      // Login tetap dapat digunakan jika penyimpanan lokal tidak tersedia.
+    }
+  }
 
   @override
   void dispose() {
@@ -67,6 +85,13 @@ class _LoginPageState extends State<LoginPage> {
         email: emailCtrl.text.trim(),
         password: passCtrl.text,
       );
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('last_login_email', emailCtrl.text.trim());
+      } catch (_) {
+        // Tidak menggagalkan login jika penyimpanan email gagal.
+      }
+      TextInput.finishAutofillContext(shouldSave: true);
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -244,38 +269,46 @@ class _LoginPageState extends State<LoginPage> {
                               style: TextStyle(color: Color(0xFF718096)),
                             ),
                             const SizedBox(height: 24),
-                            TextField(
-                              controller: emailCtrl,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              autocorrect: false,
-                              decoration: _inputDecoration(
-                                label: 'Email',
-                                icon: Icons.email_outlined,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            TextField(
-                              controller: passCtrl,
-                              obscureText: obscurePassword,
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _login(),
-                              decoration: _inputDecoration(
-                                label: 'Password',
-                                icon: Icons.lock_outline_rounded,
-                                suffix: IconButton(
-                                  tooltip: obscurePassword
-                                      ? 'Tampilkan password'
-                                      : 'Sembunyikan password',
-                                  onPressed: () => setState(
-                                    () => obscurePassword = !obscurePassword,
+                            AutofillGroup(
+                              child: Column(
+                                children: [
+                                  TextField(
+                                    controller: emailCtrl,
+                                    keyboardType: TextInputType.emailAddress,
+                                    textInputAction: TextInputAction.next,
+                                    autocorrect: false,
+                                    autofillHints: const [AutofillHints.username, AutofillHints.email],
+                                    decoration: _inputDecoration(
+                                      label: 'Email',
+                                      icon: Icons.email_outlined,
+                                    ),
                                   ),
-                                  icon: Icon(
-                                    obscurePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
+                                  const SizedBox(height: 16),
+                                  TextField(
+                                    controller: passCtrl,
+                                    obscureText: obscurePassword,
+                                    textInputAction: TextInputAction.done,
+                                    autofillHints: const [AutofillHints.password],
+                                    onSubmitted: (_) => _login(),
+                                    decoration: _inputDecoration(
+                                      label: 'Password',
+                                      icon: Icons.lock_outline_rounded,
+                                      suffix: IconButton(
+                                        tooltip: obscurePassword
+                                            ? 'Tampilkan password'
+                                            : 'Sembunyikan password',
+                                        onPressed: () => setState(
+                                          () => obscurePassword = !obscurePassword,
+                                        ),
+                                        icon: Icon(
+                                          obscurePassword
+                                              ? Icons.visibility_outlined
+                                              : Icons.visibility_off_outlined,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                             Align(
