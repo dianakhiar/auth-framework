@@ -198,6 +198,15 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     DateTime? waktuLama,
   }) async {
     final sedangEdit = penyerahanId != null;
+    var opsiNamaBarang = <String>[];
+    var opsiUkuran = <String>[];
+    try {
+      opsiNamaBarang = await FirestoreService.getOpsiPenyerahan('nama_barang');
+      opsiUkuran = await FirestoreService.getOpsiPenyerahan('ukuran');
+    } catch (_) {
+      // Input manual tetap dapat digunakan jika daftar pilihan belum tersedia.
+    }
+    if (!mounted) return;
     konveksiCtrl.text = konveksi == '-' ? '' : konveksi;
     final items = <_ItemPenyerahanForm>[
       _ItemPenyerahanForm(
@@ -212,6 +221,25 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
     void disposeItems() {
       for (final item in items) {
         item.dispose();
+      }
+    }
+
+    var pilihanGagalDisimpan = false;
+    Future<void> simpanPilihanBaru() async {
+      for (final item in items) {
+        for (final entry in [
+          ('nama_barang', item.namaCtrl.text.trim()),
+          ('ukuran', item.ukuranCtrl.text.trim()),
+        ]) {
+          try {
+            await FirestoreService.simpanOpsiPenyerahan(
+              jenis: entry.$1,
+              nilai: entry.$2,
+            );
+          } catch (_) {
+            pilihanGagalDisimpan = true;
+          }
+        }
       }
     }
 
@@ -280,13 +308,19 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                                         ),
                                     ],
                                   ),
-                                  TextField(
+                                  DropdownMenu<String>(
                                     controller: item.namaCtrl,
-                                    textCapitalization:
-                                        TextCapitalization.words,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Nama barang',
-                                    ),
+                                    enableFilter: true,
+                                    enableSearch: true,
+                                    requestFocusOnTap: true,
+                                    expandedInsets: EdgeInsets.zero,
+                                    label: const Text('Nama barang'),
+                                    dropdownMenuEntries: opsiNamaBarang
+                                        .map((value) => DropdownMenuEntry(
+                                              value: value,
+                                              label: value,
+                                            ))
+                                        .toList(),
                                   ),
                                   const SizedBox(height: 6),
                                   Row(
@@ -329,14 +363,20 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-                                  TextField(
+                                  DropdownMenu<String>(
                                     controller: item.ukuranCtrl,
-                                    textCapitalization:
-                                        TextCapitalization.characters,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Ukuran',
-                                      hintText: 'Contoh: S, M, L, XL',
-                                    ),
+                                    enableFilter: true,
+                                    enableSearch: true,
+                                    requestFocusOnTap: true,
+                                    expandedInsets: EdgeInsets.zero,
+                                    label: const Text('Ukuran'),
+                                    hintText: 'Contoh: S, M, L, XL',
+                                    dropdownMenuEntries: opsiUkuran
+                                        .map((value) => DropdownMenuEntry(
+                                              value: value,
+                                              label: value,
+                                            ))
+                                        .toList(),
                                   ),
                                   const SizedBox(height: 6),
                                   TextField(
@@ -423,6 +463,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                               ukuran: item['ukuran'] as String,
                               keterangan: item['keterangan'] as String,
                             );
+                            await simpanPilihanBaru();
                             try {
                               await cetakKuitansiRevisiKonveksi(
                                 nomor: nomor,
@@ -462,6 +503,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                               items: dataItems,
                               waktu: Timestamp.fromDate(waktu),
                             );
+                            await simpanPilihanBaru();
                             try {
                               await cetakSuratJalanKonveksiBanyak(
                                 nomor: nomorBaru,
@@ -488,8 +530,12 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                             SnackBar(
                               content: Text(
                                 sedangEdit
-                                    ? 'Item penyerahan berhasil diperbarui.'
-                                    : 'Penyerahan berhasil disimpan.',
+                                    ? (pilihanGagalDisimpan
+                                        ? 'Penyerahan diperbarui, tetapi sebagian pilihan belum tersimpan.'
+                                        : 'Item penyerahan berhasil diperbarui.')
+                                    : (pilihanGagalDisimpan
+                                        ? 'Penyerahan tersimpan, tetapi sebagian pilihan belum tersimpan.'
+                                        : 'Penyerahan berhasil disimpan.'),
                               ),
                             ),
                           );
