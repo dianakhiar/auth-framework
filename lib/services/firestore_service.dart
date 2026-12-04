@@ -440,87 +440,6 @@ class FirestoreService {
         .snapshots();
   }
 
-  // ================= MENU KOMBINASI =================
-  static Stream<QuerySnapshot> getMenuKombinasi() {
-    return FirestoreHelper.collection(
-      'menu_kombinasi',
-    ).orderBy('createdAt', descending: true).snapshots();
-  }
-
-  // ================= KATEGORI MENU KOMBINASI =================
-  static Stream<QuerySnapshot> getKategoriMenuKombinasi() {
-    return FirestoreHelper.collection(
-      'kategori_menu_kombinasi',
-    ).orderBy('urutan', descending: false).snapshots();
-  }
-
-  static Future<void> tambahKategoriMenuKombinasi({
-    required String nama,
-    required List<String> pilihan,
-    required int urutan,
-  }) async {
-    await FirestoreHelper.collection('kategori_menu_kombinasi').add({
-      'nama': nama,
-      'pilihan': pilihan,
-      'urutan': urutan,
-      'createdAt': Timestamp.now(),
-    });
-  }
-
-  static Future<void> updateKategoriMenuKombinasi({
-    required String kategoriId,
-    required String nama,
-    required List<String> pilihan,
-    required int urutan,
-  }) async {
-    await FirestoreHelper.collection('kategori_menu_kombinasi')
-        .doc(kategoriId)
-        .update({'nama': nama, 'pilihan': pilihan, 'urutan': urutan});
-  }
-
-  static Future<void> hapusKategoriMenuKombinasi({
-    required String kategoriId,
-  }) async {
-    await FirestoreHelper.collection(
-      'kategori_menu_kombinasi',
-    ).doc(kategoriId).delete();
-  }
-
-  // ================= MENU KOMBINASI =================
-  static Future<void> tambahMenuKombinasi({
-    required String nama,
-    required String deskripsi,
-    required List<Map<String, dynamic>> ingredients,
-    required Map<String, String> kolom,
-  }) async {
-    await FirestoreHelper.collection('menu_kombinasi').add({
-      'nama': nama,
-      'deskripsi': deskripsi,
-      'ingredients': ingredients,
-      'kolom': kolom,
-      'createdAt': Timestamp.now(),
-    });
-  }
-
-  static Future<void> updateMenuKombinasi({
-    required String menuId,
-    required String nama,
-    required String deskripsi,
-    required List<Map<String, dynamic>> ingredients,
-    required Map<String, String> kolom,
-  }) async {
-    await FirestoreHelper.collection('menu_kombinasi').doc(menuId).update({
-      'nama': nama,
-      'deskripsi': deskripsi,
-      'ingredients': ingredients,
-      'kolom': kolom,
-    });
-  }
-
-  static Future<void> hapusMenuKombinasi({required String menuId}) async {
-    await FirestoreHelper.collection('menu_kombinasi').doc(menuId).delete();
-  }
-
   /// ================= IMPORT EXCEL =================
 
   static Future<Map<String, dynamic>> importStokDariExcel(
@@ -614,9 +533,15 @@ class FirestoreService {
     required String ukuran,
     String keterangan = '',
   }) async {
-    if (jumlah <= 0) throw ArgumentError.value(jumlah, 'jumlah', 'Harus lebih dari 0');
-    if (konveksi.trim().isEmpty || namaBarang.trim().isEmpty || ukuran.trim().isEmpty) {
-      throw ArgumentError('Nama konveksi, nama barang, dan ukuran wajib diisi.');
+    if (jumlah <= 0) {
+      throw ArgumentError.value(jumlah, 'jumlah', 'Harus lebih dari 0');
+    }
+    if (konveksi.trim().isEmpty ||
+        namaBarang.trim().isEmpty ||
+        ukuran.trim().isEmpty) {
+      throw ArgumentError(
+        'Nama konveksi, nama barang, dan ukuran wajib diisi.',
+      );
     }
 
     final ref = FirestoreHelper.doc('barang_keluar', penyerahanId);
@@ -625,8 +550,12 @@ class FirestoreService {
       if (!snap.exists) throw Exception('Data penyerahan tidak ditemukan.');
       final data = snap.data()!;
       final jumlahDiterima = (data['jumlahDiterima'] as num?) ?? 0;
-      if (jumlahDiterima > 0 || data['status'] == 'selesai' || data['status'] == 'diterima') {
-        throw Exception('Data tidak dapat diedit karena hasil konveksi sudah mulai diterima.');
+      if (jumlahDiterima > 0 ||
+          data['status'] == 'selesai' ||
+          data['status'] == 'diterima') {
+        throw Exception(
+          'Data tidak dapat diedit karena hasil konveksi sudah mulai diterima.',
+        );
       }
       tx.update(ref, {
         'riwayatRevisi': FieldValue.arrayUnion([
@@ -665,7 +594,11 @@ class FirestoreService {
       throw ArgumentError.value(konveksi, 'konveksi', 'Tidak boleh kosong');
     }
     if (items.isEmpty) {
-      throw ArgumentError.value(items, 'items', 'Minimal satu barang harus diisi');
+      throw ArgumentError.value(
+        items,
+        'items',
+        'Minimal satu barang harus diisi',
+      );
     }
 
     final collection = FirestoreHelper.collection('barang_keluar');
@@ -678,8 +611,13 @@ class FirestoreService {
       final jumlah = item['jumlah'];
       final satuan = (item['satuan'] ?? 'pcs').toString();
       final ukuran = (item['ukuran'] ?? '').toString().trim();
-      if (namaBarang.isEmpty || jumlah is! int || jumlah <= 0 || ukuran.isEmpty) {
-        throw ArgumentError('Setiap barang wajib memiliki nama, jumlah lebih dari 0, dan ukuran.');
+      if (namaBarang.isEmpty ||
+          jumlah is! int ||
+          jumlah <= 0 ||
+          ukuran.isEmpty) {
+        throw ArgumentError(
+          'Setiap barang wajib memiliki nama, jumlah lebih dari 0, dan ukuran.',
+        );
       }
 
       final itemRef = collection.doc();

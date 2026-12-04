@@ -78,14 +78,6 @@ service cloud.firestore {
       allow create: if hasAppAccess() && role() in ['admin', 'owner', 'staff', 'kordinator'];
       allow update, delete: if canWriteInventory();
     }
-    match /menu_kombinasi/{document=**} {
-      allow read: if hasAppAccess();
-      allow write: if canWriteInventory();
-    }
-    match /kategori_menu_kombinasi/{document=**} {
-      allow read: if hasAppAccess();
-      allow write: if canWriteInventory();
-    }
     match /kategori_barang/{document=**} {
       allow read: if hasAppAccess();
       allow write: if canManage();
