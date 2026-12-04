@@ -8,8 +8,7 @@ import 'barang_page.dart';
 import 'terima_page.dart';
 import 'serah_page.dart';
 import 'laporan_page.dart';
-import 'user_management_page.dart';
-import 'pengaturan_kategori_page.dart';
+import 'pengaturan_page.dart';
 import '../auth/login_page.dart';
 import '../services/firestore_helper.dart';
 import '../utils/role_helper.dart';
@@ -109,11 +108,8 @@ class _DashboardPageState extends State<DashboardPage> {
           if (canAccess(role!, ['admin', 'staff']))
             _menu(context, "Laporan", LaporanPage()),
 
-          if (canAccess(role!, ['admin']))
-            _menu(context, "Manajemen Pengguna", UserManagementPage()),
-
           if (canAccess(role!, ['admin', 'owner']))
-            _menu(context, "Pengaturan Kategori", PengaturanKategoriPage()),
+            _menu(context, "Pengaturan", const PengaturanPage()),
         ],
       ),
     );
