@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/auth_service.dart';
@@ -15,6 +16,7 @@ class _LoginPageState extends State<LoginPage> {
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
   bool loading = false;
+  bool sendingReset = false;
   bool obscurePassword = true;
 
   @override
@@ -74,6 +76,79 @@ class _LoginPageState extends State<LoginPage> {
       _showError(error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    if (sendingReset || loading) return;
+    final resetEmailCtrl = TextEditingController(text: emailCtrl.text.trim());
+    final formKey = GlobalKey<FormState>();
+
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Lupa password?'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: resetEmailCtrl,
+            autofocus: true,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email akun',
+              hintText: 'nama@email.com',
+            ),
+            validator: (value) {
+              final input = value?.trim() ?? '';
+              if (input.isEmpty || !input.contains('@') || !input.contains('.')) {
+                return 'Masukkan alamat email yang valid';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, resetEmailCtrl.text.trim());
+              }
+            },
+            child: const Text('Kirim link'),
+          ),
+        ],
+      ),
+    );
+    resetEmailCtrl.dispose();
+    if (email == null || !mounted) return;
+
+    setState(() => sendingReset = true);
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (!mounted) return;
+      emailCtrl.text = email;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Jika email terdaftar, link reset password akan dikirim. Periksa kotak masuk atau folder spam.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } on FirebaseAuthException catch (error) {
+      final message = switch (error.code) {
+        'invalid-email' => 'Format email tidak valid',
+        'too-many-requests' => 'Terlalu banyak permintaan. Coba lagi nanti.',
+        'network-request-failed' => 'Periksa koneksi internet Anda.',
+        _ => 'Tidak dapat mengirim link reset password. Periksa email dan coba lagi.',
+      };
+      _showError(message);
+    } catch (error) {
+      _showError('Gagal mengirim link reset password: $error');
+    } finally {
+      if (mounted) setState(() => sendingReset = false);
     }
   }
 
@@ -203,7 +278,22 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 24),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: (loading || sendingReset)
+                                    ? null
+                                    : _forgotPassword,
+                                child: sendingReset
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Text('Lupa password?'),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
                             SizedBox(
                               width: double.infinity,
                               height: 54,
