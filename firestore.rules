@@ -82,6 +82,10 @@ service cloud.firestore {
       allow read: if hasAppAccess();
       allow write: if canManage();
     }
+    match /opsi_penyerahan/{optionId} {
+      allow read: if hasAppAccess();
+      allow create, update, delete: if canWriteInventory();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
