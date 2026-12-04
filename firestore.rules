@@ -42,7 +42,9 @@ service cloud.firestore {
             && request.resource.data.active == false
           )
         );
-      allow update, delete: if canManage();
+      allow update: if canManage() || (signedIn() && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt']));
+      allow delete: if canManage();
     }
 
     match /app_config/{configId} {
