@@ -160,14 +160,14 @@ class _DashboardPageState extends State<DashboardPage> {
                   _ringkasanCard(
                     title: 'Proses di Konveksi',
                     value: '${formatter.format(totalDiKonveksi)} pcs',
-                   // subtitle: 'Sisa yang belum diterima',
+                    subtitle: 'Sisa',
                     icon: Icons.local_shipping_outlined,
                     color: Colors.deepOrange,
                   ),
                   _ringkasanCard(
                     title: 'Stok di Gudang',
                     value: '${formatter.format(totalStok)} pcs',
-                  //  subtitle: 'Akumulasi seluruh stok',
+                    subtitle: 'Seluruh stok',
                     icon: Icons.inventory_2_outlined,
                     color: Colors.blue,
                   ),
