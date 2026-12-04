@@ -108,8 +108,7 @@ class _DashboardPageState extends State<DashboardPage> {
           if (canAccess(role!, ['admin', 'staff']))
             _menu(context, "Laporan", LaporanPage()),
 
-          if (canAccess(role!, ['admin', 'owner']))
-            _menu(context, "Pengaturan", const PengaturanPage()),
+          _menu(context, "Pengaturan", const PengaturanPage()),
         ],
       ),
     );
