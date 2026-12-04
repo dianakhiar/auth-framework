@@ -1,4 +1,4 @@
-name: Web to Firebase
+name: Web to Firebase (RELEASE)
 
 on:
   workflow_dispatch:
