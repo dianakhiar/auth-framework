@@ -33,7 +33,10 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
         appBar: AppBar(
           title: const Text('Terima Barang'),
           bottom: const TabBar(
-            tabs: [Tab(text: 'Hasil Konveksi'), Tab(text: 'Barang Diterima')],
+            tabs: [
+              Tab(text: 'Masih di Konveksi'),
+              Tab(text: 'Barang Diterima'),
+            ],
           ),
         ),
         body: TabBarView(
