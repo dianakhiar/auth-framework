@@ -1,6 +1,6 @@
 {
   "projects": {
     "dev": "gudang-la",
-    "prod": "gudang"
+    "prod": "gudang-konveksi"
   }
 }
