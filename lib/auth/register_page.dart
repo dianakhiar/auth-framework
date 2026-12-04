@@ -9,14 +9,14 @@ import 'package:firebase_core/firebase_core.dart';
 import '../services/auth_service.dart';
 //import '../pages/dashboard_page.dart';
 
-class DevRegisterPage extends StatefulWidget {
-  const DevRegisterPage({super.key});
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
 
   @override
-  State<DevRegisterPage> createState() => _DevRegisterPageState();
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _DevRegisterPageState extends State<DevRegisterPage> {
+class _RegisterPageState extends State<RegisterPage> {
   final nameCtrl = TextEditingController();
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
@@ -96,7 +96,9 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
         print('Sending verification to: ${user.email}');
 
         await user.sendEmailVerification();
-        _showMessage('Email verifikasi dikirim. Akun Anda menunggu persetujuan admin.');
+        _showMessage(
+          'Email verifikasi dikirim. Akun Anda menunggu persetujuan admin.',
+        );
       } on FirebaseAuthException catch (e) {
         _showMessage('Gagal kirim verifikasi: ${e.message}');
         // ignore: avoid_print
@@ -147,12 +149,13 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
                 decoration: InputDecoration(
                   labelText: 'Password',
                   suffixIcon: IconButton(
-                    tooltip: obscurePassword
-                        ? 'Tampilkan password'
-                        : 'Sembunyikan password',
-                    onPressed: () => setState(
-                      () => obscurePassword = !obscurePassword,
-                    ),
+                    tooltip:
+                        obscurePassword
+                            ? 'Tampilkan password'
+                            : 'Sembunyikan password',
+                    onPressed:
+                        () =>
+                            setState(() => obscurePassword = !obscurePassword),
                     icon: Icon(
                       obscurePassword
                           ? Icons.visibility_outlined
@@ -167,12 +170,15 @@ class _DevRegisterPageState extends State<DevRegisterPage> {
                 decoration: InputDecoration(
                   labelText: 'Konfirmasi Password',
                   suffixIcon: IconButton(
-                    tooltip: obscureConfirmPassword
-                        ? 'Tampilkan password'
-                        : 'Sembunyikan password',
-                    onPressed: () => setState(
-                      () => obscureConfirmPassword = !obscureConfirmPassword,
-                    ),
+                    tooltip:
+                        obscureConfirmPassword
+                            ? 'Tampilkan password'
+                            : 'Sembunyikan password',
+                    onPressed:
+                        () => setState(
+                          () =>
+                              obscureConfirmPassword = !obscureConfirmPassword,
+                        ),
                     icon: Icon(
                       obscureConfirmPassword
                           ? Icons.visibility_outlined
