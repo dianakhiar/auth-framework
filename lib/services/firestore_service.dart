@@ -25,6 +25,64 @@ class FirestoreService {
     ).orderBy('waktu', descending: true).snapshots();
   }
 
+  /// Daftar pilihan nama barang dan ukuran yang pernah digunakan.
+  static Future<List<String>> getOpsiPenyerahan(String jenis) async {
+    final snapshot = await FirestoreHelper.collection('opsi_penyerahan')
+        .where('jenis', isEqualTo: jenis)
+        .get();
+    final values = snapshot.docs
+        .map((doc) => (doc.data()['nilai'] ?? '').toString().trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    // Saat pertama digunakan, isi pilihan dari riwayat penyerahan sebelumnya.
+    if (values.isEmpty) {
+      final handovers = await FirestoreHelper.collection('barang_keluar').get();
+      final legacyValues = handovers.docs
+          .map((doc) {
+            final data = doc.data();
+            return jenis == 'nama_barang'
+                ? (data['nama_barang'] ?? data['namaBarang'] ?? '').toString().trim()
+                : (data['ukuran'] ?? '').toString().trim();
+          })
+          .where((value) => value.isNotEmpty)
+          .toSet();
+      if (legacyValues.isNotEmpty) {
+        final batch = FirebaseFirestore.instance.batch();
+        for (final value in legacyValues) {
+          final id = sha256.convert(utf8.encode('$jenis|${value.toLowerCase()}')).toString();
+          batch.set(FirestoreHelper.doc('opsi_penyerahan', id), {
+            'jenis': jenis,
+            'nilai': value,
+            'normalized': value.toLowerCase(),
+            'createdAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
+        await batch.commit();
+        values.addAll(legacyValues);
+        values.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      }
+    }
+    return values;
+  }
+
+  /// Simpan nilai baru agar tersedia pada penyerahan berikutnya.
+  static Future<void> simpanOpsiPenyerahan({
+    required String jenis,
+    required String nilai,
+  }) async {
+    final value = nilai.trim();
+    if (value.isEmpty) return;
+    final id = sha256.convert(utf8.encode('$jenis|${value.toLowerCase()}')).toString();
+    await FirestoreHelper.doc('opsi_penyerahan', id).set({
+      'jenis': jenis,
+      'nilai': value,
+      'normalized': value.toLowerCase(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
   static Stream<QuerySnapshot<Map<String, dynamic>>> getKategoriBarang() {
     return FirestoreHelper.collection(
       'kategori_barang',
