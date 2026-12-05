@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../services/firestore_service.dart';
 import '../utils/dokumen_konveksi_pdf.dart';
@@ -496,7 +497,7 @@ class _BarangKeluarPageState extends State<BarangKeluarPage> {
                           } else {
                             final waktu = DateTime.now();
                             final nomorBaru =
-                                'SJ-${waktu.millisecondsSinceEpoch}';
+                                'SJ-${DateFormat('yyyyMMdd-HHmmss-SSS').format(waktu)}';
                             await FirestoreService.barangKeluarBanyak(
                               nomorPenyerahan: nomorBaru,
                               konveksi: namaKonveksi,
