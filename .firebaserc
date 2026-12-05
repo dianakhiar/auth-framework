@@ -1,6 +1,6 @@
 {
   "projects": {
-    "dev": "gudang-la",
-    "prod": "gudang-konveksi"
+    "dev": "auth-framework-1",
+    "prod": "auth-framework-1"
   }
 }

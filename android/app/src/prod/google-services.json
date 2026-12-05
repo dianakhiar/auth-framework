@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:1011977839941:android:6b94eb3ecc8de511a60a2c",
         "android_client_info": {
-          "package_name": "com.lmdigital.lagrosir"
+          "package_name": "com.lmdigital.auth"
         }
       },
       "oauth_client": [
@@ -34,7 +34,7 @@
               "client_id": "1011977839941-hvgip0nh7b08smpgsjuumrpnqqdsgted.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.gudangApp"
+                "bundle_id": "com.lmdigital.auth"
               }
             }
           ]

@@ -1,4 +1,4 @@
-package com.lmdigital.lagrosir
+package com.lmdigital.auth
 
 import io.flutter.embedding.android.FlutterActivity
 

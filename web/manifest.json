@@ -1,6 +1,6 @@
 {
-    "name": "gudang_lagrosir",
-    "short_name": "gudang_lagrosir",
+    "name": "Auth Framework",
+    "short_name": "Auth Framework",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -24,16 +24,8 @@ class DevFirebaseOptions {
         return android;
       case TargetPlatform.iOS:
         return ios;
-      case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -47,30 +39,37 @@ class DevFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyA33QKe-jP8Ds2lQGNmmhuIX595VxN0LI4',
-    appId: '1:861018276768:web:3afe9c0a53c1e15057dac5',
-    messagingSenderId: '861018276768',
-    projectId: 'gudang-konveksi',
-    authDomain: 'gudang-konveksi.firebaseapp.com',
-    storageBucket: 'gudang-konveksi.firebasestorage.app',
+    apiKey: 'AIzaSyCdge0sXkzZWhWUJNCCmvIuWX5h_xNAZa0',
+    appId: '1:881117854720:web:522b68842606afcb616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    authDomain: 'auth-framework-1.firebaseapp.com',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAfxMAjKSiezHHsENuO6Ho4kMRn7sdSvjA',
-    appId: '1:861018276768:android:402fcf1dd198de3a57dac5',
-    messagingSenderId: '861018276768',
-    projectId: 'gudang-konveksi',
-    storageBucket: 'gudang-konveksi.firebasestorage.app',
+    apiKey: 'AIzaSyCyY9eW_r1LikJ7UmA_BpcxBKXofGJPNxY',
+    appId: '1:881117854720:android:891a096c3c6beb4b616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBFHuMmuA0L842f9_dYxVYFVWX430jVah0',
-    appId: '1:861018276768:ios:11bd62e4a7f965b557dac5',
-    messagingSenderId: '861018276768',
-    projectId: 'gudang-konveksi',
-    storageBucket: 'gudang-konveksi.firebasestorage.app',
-    iosClientId:
-        '861018276768-3o4hfef4po66caegud7f9nmfdg29lhco.apps.googleusercontent.com',
-    iosBundleId: 'com.example.flutterApplication',
+    apiKey: 'AIzaSyBK_kSxQKaw6OSEFHFiadnHqvG0kymRMqI',
+    appId: '1:881117854720:ios:4a171f86badb2836616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
+    iosBundleId: 'com.lmdigital.auth',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyCdge0sXkzZWhWUJNCCmvIuWX5h_xNAZa0',
+    appId: '1:881117854720:web:813749ae287e0bb8616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    authDomain: 'auth-framework-1.firebaseapp.com',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
   );
 }

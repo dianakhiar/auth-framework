@@ -22,6 +22,8 @@ class DefaultFirebaseOptions {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
+      case TargetPlatform.iOS:
+        return ios;
       case TargetPlatform.windows:
         return windows;
       case TargetPlatform.linux:
@@ -37,28 +39,38 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
-    appId: '1:798865878005:web:53c9baa4f3d1c8cac40ebc',
-    messagingSenderId: '798865878005',
-    projectId: 'gudang-la',
-    authDomain: 'gudang-la.firebaseapp.com',
-    storageBucket: 'gudang-la.firebasestorage.app',
+    apiKey: 'AIzaSyCdge0sXkzZWhWUJNCCmvIuWX5h_xNAZa0',
+    appId: '1:881117854720:web:522b68842606afcb616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    authDomain: 'auth-framework-1.firebaseapp.com',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAm5b6r9lmG992n6QISpQ296HTkV1peGJE',
-    appId: '1:798865878005:android:1c8fa11b8d05dde6c40ebc',
-    messagingSenderId: '798865878005',
-    projectId: 'gudang-la',
-    storageBucket: 'gudang-la.firebasestorage.app',
+    apiKey: 'AIzaSyCyY9eW_r1LikJ7UmA_BpcxBKXofGJPNxY',
+    appId: '1:881117854720:android:891a096c3c6beb4b616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyBK_kSxQKaw6OSEFHFiadnHqvG0kymRMqI',
+    appId: '1:881117854720:ios:4a171f86badb2836616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
+    iosBundleId: 'com.lmdigital.auth',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCGtsJYN8vIKGVjvmcCFBh-hpr0iPqt4PU',
-    appId: '1:798865878005:web:87dbd26d29f0aec2c40ebc',
-    messagingSenderId: '798865878005',
-    projectId: 'gudang-la',
-    authDomain: 'gudang-la.firebaseapp.com',
-    storageBucket: 'gudang-la.firebasestorage.app',
+    apiKey: 'AIzaSyCdge0sXkzZWhWUJNCCmvIuWX5h_xNAZa0',
+    appId: '1:881117854720:web:813749ae287e0bb8616ce5',
+    messagingSenderId: '881117854720',
+    projectId: 'auth-framework-1',
+    authDomain: 'auth-framework-1.firebaseapp.com',
+    storageBucket: 'auth-framework-1.firebasestorage.app',
   );
+
 }
