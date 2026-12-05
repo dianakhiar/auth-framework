@@ -140,6 +140,9 @@ Future<void> cetakSuratTerimaKonveksi({
             )).toList()),
           ],
         ),
+        pw.SizedBox(height: 8),
+        _baris('Total jumlah barang diserahkan', jumlahDiserahkan.toString()),
+        _baris('Total jumlah barang diterima', jumlahDiterima.toString()),
         pw.SizedBox(height: 12),
         _baris('Keterangan', keterangan),
         pw.Spacer(),
@@ -293,6 +296,14 @@ Future<void> cetakSuratJalanKonveksiBanyak({
 }) async {
   await initializeDateFormatting('id_ID', null);
   final pdf = pw.Document();
+  final totalJumlahBarang = items.fold<int>(
+    0,
+    (total, item) {
+      final nilai = item['jumlah'];
+      final jumlah = nilai is num ? nilai.toInt() : int.tryParse('$nilai') ?? 0;
+      return total + jumlah;
+    },
+  );
   pdf.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.all(36),
@@ -351,7 +362,7 @@ Future<void> cetakSuratJalanKonveksiBanyak({
         ],
       ),
       pw.SizedBox(height: 10),
-      _baris('Total jenis/item', items.length.toString()),
+      _baris('Total jumlah barang', totalJumlahBarang.toString()),
       pw.SizedBox(height: 45),
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
