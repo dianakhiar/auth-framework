@@ -33,5 +33,5 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.SECRET_DEV }}
-          projectId: gudang-konveksi
+          projectId: auth-framework-1
           channelId: live
