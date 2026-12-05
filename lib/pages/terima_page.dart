@@ -588,7 +588,7 @@ class _BarangMasukPageState extends State<BarangMasukPage> {
       );
       try {
         await cetakSuratTerimaKonveksi(
-          nomor: 'ST-${waktuPenerimaan.millisecondsSinceEpoch}',
+          nomor: 'ST-${DateFormat('yyyyMMdd-HHmmss-SSS').format(waktuPenerimaan)}',
           konveksi: konveksi,
           namaBarang: namaBarang,
           jumlahDiserahkan: int.tryParse(jumlah) ?? 0,
