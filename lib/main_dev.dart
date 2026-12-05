@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 import 'firebase_options_dev.dart';
-import 'auth/login_page_dev.dart';
-import 'pages/dashboard_page.dart';
+import 'auth/login_page.dart';
+import 'auth/session_page.dart';
 import 'services/auth_service.dart';
 
 void main() async {
@@ -12,7 +11,6 @@ void main() async {
 
   await Firebase.initializeApp(options: DevFirebaseOptions.currentPlatform);
 
-  await initializeDateFormatting('id_ID', null);
   await AuthService.restoreSession();
   runApp(const MyAppDev());
 }
@@ -24,13 +22,13 @@ class MyAppDev extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-
-      // 🔥 PENANDA JELAS INI DEV
-      title: 'Gudang App (DEV)',
+      title: 'Auth Framework (DEV)',
 
       home: Stack(
         children: [
-          AuthService.currentUser == null ? DevLoginPage() : DashboardPage(),
+          AuthService.currentUser == null
+              ? const LoginPage()
+              : const SessionPage(),
 
           // 🔴 Banner DEV
           Positioned(

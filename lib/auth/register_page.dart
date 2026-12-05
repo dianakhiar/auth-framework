@@ -1,13 +1,7 @@
-//import 'dart:convert';
-
-//import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-//import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
-//import '../pages/dashboard_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -68,7 +62,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return true;
   }
 
-  Future<void> _registerFirestore() async {
+  Future<void> _registerAccount() async {
     if (!_validate()) return;
 
     setState(() => loading = true);
@@ -84,29 +78,14 @@ class _RegisterPageState extends State<RegisterPage> {
       final user = cred.user;
       if (user == null) throw Exception('User null');
       try {
-        // debug: print Firebase project id and user info to help diagnose
-        try {
-          // ignore: avoid_print
-          print('Firebase project: ${Firebase.app().options.projectId}');
-        } catch (e) {
-          // ignore: avoid_print
-          print('Could not read Firebase.app(): $e');
-        }
-        // ignore: avoid_print
-        print('Sending verification to: ${user.email}');
-
         await user.sendEmailVerification();
         _showMessage(
           'Email verifikasi dikirim. Akun Anda menunggu persetujuan admin.',
         );
       } on FirebaseAuthException catch (e) {
         _showMessage('Gagal kirim verifikasi: ${e.message}');
-        // ignore: avoid_print
-        print('sendEmailVerification failed: ${e.code} ${e.message}');
       } catch (e) {
         _showMessage('Gagal kirim verifikasi: $e');
-        // ignore: avoid_print
-        print('sendEmailVerification unknown error: $e');
       }
       await AuthService.logout();
     } catch (e) {
@@ -189,7 +168,7 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: loading ? null : _registerFirestore,
+                onPressed: loading ? null : _registerAccount,
                 child:
                     loading
                         ? const CircularProgressIndicator(color: Colors.white)

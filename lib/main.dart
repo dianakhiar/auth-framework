@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'firebase_options.dart';
 import 'auth/login_page.dart';
-import 'pages/barang_page.dart';
+import 'auth/session_page.dart';
 import 'services/auth_service.dart';
 
 void main() async {
@@ -15,7 +14,6 @@ void main() async {
   FirebaseFirestore.instance.settings = const Settings(
     persistenceEnabled: true,
   );
-  await initializeDateFormatting('id_ID', null);
   await AuthService.restoreSession();
   runApp(const MyApp());
 }
@@ -27,7 +25,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: AuthService.currentUser == null ? LoginPage() : BarangPage(),
+      title: 'Auth Framework',
+      home:
+          AuthService.currentUser == null
+              ? const LoginPage()
+              : const SessionPage(),
     );
   }
 }

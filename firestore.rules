@@ -19,10 +19,6 @@ service cloud.firestore {
       return hasAppAccess() && role() in ['admin', 'owner'];
     }
 
-    function canWriteInventory() {
-      return hasAppAccess() && role() in ['admin', 'owner', 'staff'];
-    }
-
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || canManage());
       allow create: if signedIn()
@@ -58,34 +54,6 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    match /barang/{document=**} {
-      allow read: if hasAppAccess();
-      allow create, delete: if canWriteInventory();
-      allow update: if canWriteInventory()
-        && (role() in ['admin', 'staff']
-          || !request.resource.data.diff(resource.data).affectedKeys()
-            .hasAny(['stok', 'keterangan']));
-    }
-    match /pesanan/{document=**} {
-      allow read: if hasAppAccess();
-      allow create, update, delete: if canWriteInventory();
-    }
-    match /barang_masuk/{document=**} {
-      allow read, write: if canWriteInventory();
-    }
-    match /barang_keluar/{document=**} {
-      allow read: if hasAppAccess();
-      allow create: if hasAppAccess() && role() in ['admin', 'owner', 'staff', 'kordinator'];
-      allow update, delete: if canWriteInventory();
-    }
-    match /kategori_barang/{document=**} {
-      allow read: if hasAppAccess();
-      allow write: if canManage();
-    }
-    match /opsi_penyerahan/{optionId} {
-      allow read: if hasAppAccess();
-      allow create, update, delete: if canWriteInventory();
-    }
     match /{document=**} {
       allow read, write: if false;
     }

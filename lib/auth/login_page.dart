@@ -1,9 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/gestures.dart';
 import '../services/auth_service.dart';
-import '../pages/dashboard_page.dart';
+import 'session_page.dart';
 import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -141,34 +139,28 @@ class _LoginPageState extends State<LoginPage> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Card(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // LOGO
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.asset(
-                        'assets/images/logo-la.png',
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+                    const Icon(Icons.lock_outline, size: 64),
 
                     const SizedBox(height: 12),
 
                     // JUDUL
                     Text(
-                      'GUDANG LA GROSIR',
+                      'Auth Framework',
                       style: Theme.of(context).textTheme.headlineMedium,
                       textAlign: TextAlign.center,
                     ),
 
                     const SizedBox(height: 6),
 
-                    const Text('Manajemen Gudang', textAlign: TextAlign.center),
+                    const Text(
+                      'Autentikasi dan manajemen akses',
+                      textAlign: TextAlign.center,
+                    ),
 
                     const SizedBox(height: 24),
 
@@ -252,7 +244,7 @@ class _LoginPageState extends State<LoginPage> {
                                     Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => DashboardPage(),
+                                        builder: (_) => const SessionPage(),
                                       ),
                                     );
                                   } catch (e) {
@@ -295,47 +287,6 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 12),
 
                     // FOOTER
-                    const Text(
-                      'SELAMAT DATANG DI APLIKASI GUDANG LA GROSIR',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
-                      textAlign: TextAlign.center,
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
-                        children: [
-                          const TextSpan(text: 'Created by '),
-                          TextSpan(
-                            text: 'lm-Digital',
-                            style: const TextStyle(
-                              color: Colors.blue,
-                              decoration: TextDecoration.underline,
-                            ),
-                            recognizer:
-                                TapGestureRecognizer()
-                                  ..onTap = () async {
-                                    final url = Uri.parse(
-                                      'https://diarifana.my.id',
-                                    );
-
-                                    if (await canLaunchUrl(url)) {
-                                      await launchUrl(
-                                        url,
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    }
-                                  },
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),

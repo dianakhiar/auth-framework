@@ -1,27 +1,14 @@
-# gudang_lagrosir
+# Auth Framework
 
-A Flutter project for warehouse.
+Flutter starter framework for Firebase Authentication and role-based access.
 
-## Getting Started
+## Features
 
+Aplikasi menyediakan login, registrasi, reset password, pemulihan sesi, dan profil pengguna berbasis Cloud Firestore. Akun pertama menjadi admin; pendaftaran berikutnya menunggu persetujuan admin.
 
-Aplikasi ini untuk mengontrol stok gudang dapur MBG basis Android dan web.
+## Firebase configuration
 
-Fitur
+Konfigurasi Firebase yang disertakan masih menunjuk project Gudang LA dan SPPG. Ganti opsi di `lib/firebase_options.dart`, `lib/firebase_options_dev.dart`, serta file layanan Firebase native sebelum menggunakan framework ini dengan project Anda sendiri. Terapkan `firestore.rules` ke Firestore project tersebut.
 
-Multi user
-Anda bisa membuat user admin, staff, penerima barang, pengolah bahan dan supalayer dengan hak akses berbeda.
+Jalankan aplikasi utama dengan `flutter run`; untuk konfigurasi development gunakan `flutter run -t lib/main_dev.dart`.
 
-Daftar stok gudang,
-menampilkan stok yang berada di gudang.
-
-Memasukan stok manual,
-Bisa memasukan barang langsung tanpa pesanan.
-
-Mengeluarkan stok manual,
-Mengeluarkan stok untuk diproses atau kadaluarsa.
-
-Export Import data stok, Pesanan barang,
-Import Data Excel barang yang sudah ada di gudang, Export untuk di cetak.
-
-lmdigital.
