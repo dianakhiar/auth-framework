@@ -8,7 +8,7 @@ Aplikasi menyediakan login, registrasi, reset password, pemulihan sesi, dan prof
 
 ## Firebase configuration
 
-Konfigurasi Firebase yang disertakan masih menunjuk project Gudang LA dan SPPG. Ganti opsi di `lib/firebase_options.dart`, `lib/firebase_options_dev.dart`, serta file layanan Firebase native sebelum menggunakan framework ini dengan project Anda sendiri. Terapkan `firestore.rules` ke Firestore project tersebut.
+Konfigurasi Firebase yang disertakan masih project. Ganti opsi di `lib/firebase_options.dart`, `lib/firebase_options_dev.dart`, serta file layanan Firebase native sebelum menggunakan framework ini dengan project Anda sendiri. Terapkan `firestore.rules` ke Firestore project tersebut.
 
 Jalankan aplikasi utama dengan `flutter run`; untuk konfigurasi development gunakan `flutter run -t lib/main_dev.dart`.
 
