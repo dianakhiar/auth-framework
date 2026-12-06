@@ -19,6 +19,17 @@ service cloud.firestore {
       return hasAppAccess() && role() in ['admin', 'owner'];
     }
 
+    function validRole(roleValue) {
+      return roleValue in [
+        'admin',
+        'owner',
+        'staff',
+        'user',
+        'customservices',
+        'suplayer'
+      ];
+    }
+
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || canManage());
       allow create: if signedIn()
@@ -38,8 +49,20 @@ service cloud.firestore {
             && request.resource.data.active == false
           )
         );
-      allow update: if canManage() || (signedIn() && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt']));
+      allow update: if (
+          canManage()
+          && request.auth.uid != userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name',
+            'updatedAt',
+            'role',
+            'status',
+            'active'
+          ])
+          && validRole(request.resource.data.role)
+        )
+        || (signedIn() && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt']));
       allow delete: if canManage();
     }
 
